@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analyseur de Sondages PRONOTE - Collège Jean Jaurès</title>
+    <style>
+        :root {
+            --primary: #004db3;
+            --primary-light: #e6efff;
+            --text: #222;
+            --muted: #666;
+            --border: #ddd;
+            --bg: #f4f6f9;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 0;
+        }
+
+        header {
+            background: #fff;
+            border-bottom: 3px solid var(--primary);
+            padding: 16px 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 1.25rem;
+            color: var(--primary);
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 9px 16px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .btn-primary { background: var(--primary); color: #fff; }
+        .btn-primary:hover { background: #003a8c; }
+        .btn-secondary { background: #e2e6ea; color: #222; }
+        .btn-secondary:hover { background: #d3d9df; }
+
+        main {
+            max-width: 1200px;
+            margin: 24px auto;
+            padding: 0 20px;
+        }
+
+        .input-panel {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 18px;
+            margin-bottom: 24px;
+        }
+
+        .input-panel label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 110px;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-family: monospace;
+            font-size: 0.85rem;
+            box-sizing: border-box;
+            resize: vertical;
+        }
+
+        .summary-bar {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .class-panel {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 24px;
+            display: none;
+        }
+
+        .class-panel h2 {
+            margin: 0 0 12px 0;
+            font-size: 1.05rem;
+            color: var(--primary);
+        }
+
+        .class-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        .class-table th, .class-table td {
+            border-bottom: 1px solid #eee;
+            padding: 8px 10px;
+            text-align: left;
+        }
+
+        .class-table th {
+            background: #f8f9fa;
+            color: #444;
+            font-weight: 600;
+        }
+
+        .class-input {
+            width: 70px;
+            padding: 4px 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            text-align: center;
+        }
+
+        .alert-panel {
+            background: #fff5f5;
+            border: 1px solid #f5c2c7;
+            border-left: 5px solid #c9191e;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 24px;
+            display: none;
+        }
+
+        .alert-panel h2 {
+            margin: 0 0 12px 0;
+            font-size: 1.05rem;
+            color: #c9191e;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 9px;
+            border-radius: 12px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #fff;
+        }
+        .badge-critique { background: #c9191e; }
+        .badge-eleve { background: #d96b00; }
+        .badge-suivre { background: #b58900; }
+
+        .bar-fill.c-jamais { background: #18753c; }
+        .bar-fill.c-parfois { background: #d69e2e; }
+        .bar-fill.c-souvent { background: #dd6b20; }
+        .bar-fill.c-tres-souvent { background: #c9191e; }
+
+        .stat-card {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-left: 5px solid var(--primary);
+            border-radius: 6px;
+            padding: 12px 18px;
+            min-width: 180px;
+        }
+
+        .stat-label { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; }
+        .stat-value { font-size: 1.4rem; font-weight: 700; color: var(--primary); margin-top: 4px; }
+
+        .questions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+            gap: 16px;
+        }
+
+        .q-card {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px;
+            break-inside: avoid;
+        }
+
+        .q-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 8px;
+            margin-bottom: 12px;
+        }
+
+        .q-title { font-weight: 700; color: var(--primary); font-size: 1rem; }
+        .q-repondu { font-size: 0.8rem; background: var(--primary-light); color: var(--primary); padding: 3px 8px; border-radius: 12px; font-weight: 600; }
+
+        .bar-row {
+            margin-bottom: 8px;
+        }
+
+        .bar-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            margin-bottom: 3px;
+        }
+
+        .bar-track {
+            background: #eef1f5;
+            border-radius: 4px;
+            height: 10px;
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            background: var(--primary);
+            height: 100%;
+            border-radius: 4px;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        @media print {
+            body { background: #fff; }
+            .no-print { display: none !important; }
+            main { margin: 0; padding: 0; max-width: 100%; }
+            .questions-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+        }
+    </style>
+</head>
+<body>
+
+<header class="no-print">
+    <h1>📊 Analyseur de Sondages PRONOTE — Collège Jean Jaurès</h1>
+    <div class="actions">
+        <button class="btn btn-secondary" onclick="saveSession()">💾 Mémoriser</button>
+        <button class="btn btn-secondary" onclick="exportSessionFile()">⬇️ Exporter session (.json)</button>
+        <label class="btn btn-secondary" style="margin:0; cursor:pointer;">
+            📂 Ouvrir session (.json)
+            <input type="file" id="sessionFileInput" accept=".json" style="display:none;" onchange="importSessionFile(event)">
+        </label>
+        <button class="btn btn-secondary" onclick="exportCleanCSV()">Exporter CSV propre</button>
+        <button class="btn btn-primary" onclick="window.print()">Imprimer / PDF</button>
+    </div>
+</header>
+
+<main>
+    <div class="input-panel no-print">
+        <label for="rawInput">1. Coller ici le « Tout copier en CSV » depuis PRONOTE :</label>
+        <textarea id="rawInput" placeholder="Collez ici les lignes copiées depuis PRONOTE (Ctrl+V / Cmd+V)..."></textarea>
+        <div style="margin-top:10px; display:flex; align-items:center; gap:16px; flex-wrap:wrap;">
+            <label style="margin:0; font-weight:500; cursor:pointer; display:flex; align-items:center; gap:6px;">
+                <input type="checkbox" id="usePhareLabels" checked>
+                Associer automatiquement les intitulés de la « Grille d'auto-évaluation » (48 questions)
+            </label>
+            <label style="margin:0; font-weight:600; display:flex; align-items:center; gap:8px;">
+                Filtrer par classe :
+                <select id="classFilter" style="padding:5px 10px; border:1px solid #ccc; border-radius:4px; font-size:0.9rem;">
+                    <option value="ALL">Toutes les classes (synthèse globale)</option>
+                </select>
+            </label>
+        </div>
+    </div>
+
+    <div id="summaryBar" class="summary-bar"></div>
+    <div id="classPanel" class="class-panel">
+        <h2>Participation par classe (saisissez l'effectif réel de chaque classe)</h2>
+        <table class="class-table">
+            <thead>
+                <tr>
+                    <th>Classe</th>
+                    <th>Répondants (estimés)</th>
+                    <th>Effectif réel de la classe</th>
+                    <th>Taux de participation</th>
+                </tr>
+            </thead>
+            <tbody id="classTableBody"></tbody>
+        </table>
+    </div>
+    <div id="alertPanel" class="alert-panel">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+            <h2 style="margin:0;">⚠️ Situations à surveiller (réponses « Souvent » ou « Très souvent »)</h2>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button class="btn btn-secondary no-print" onclick="copyCPESynthesis()">📋 Copier texte CPE</button>
+                <button class="btn btn-primary no-print" onclick="openVisualCPESynthesis()">🖨️ Fiche visuelle CPE (A4)</button>
+            </div>
+        </div>
+        <table class="class-table">
+            <thead>
+                <tr>
+                    <th>Priorité</th>
+                    <th>Élève</th>
+                    <th>Classe</th>
+                    <th>Nom / Prénom (Q48)</th>
+                    <th>Questions signalées</th>
+                </tr>
+            </thead>
+            <tbody id="alertTableBody"></tbody>
+        </table>
+    </div>
+    <div id="questionsGrid" class="questions-grid"></div>
+</main>
+
+<script>
+    const rawInput = document.getElementById('rawInput');
+    const usePhareLabels = document.getElementById('usePhareLabels');
+    const classFilter = document.getElementById('classFilter');
+    const summaryBar = document.getElementById('summaryBar');
+    const classPanel = document.getElementById('classPanel');
+    const classTableBody = document.getElementById('classTableBody');
+    const alertPanel = document.getElementById('alertPanel');
+    const alertTableBody = document.getElementById('alertTableBody');
+    const questionsGrid = document.getElementById('questionsGrid');
+    let parsedQuestions = [];
+    let classCounts = {};
+    let currentAlerts = [];
+
+    const PHARE_LABELS = {
+        "Question 1": "Ta classe :",
+        "Question 2": "Ton sexe :",
+        "Question 3": "Ton année de naissance :",
+        "Question 4": "As-tu peur sur le trajet du collège à cause d’un ou plusieurs élèves ?",
+        "Question 5": "As-tu peur d’aller au collège à cause d’un ou plusieurs élèves ?",
+        "Question 6": "As-tu menti pour rester chez toi par peur de retrouver un ou plusieurs élèves au collège ?",
+        "Question 7": "As-tu séché les cours à cause de tes relations avec un ou plusieurs élèves ?",
+        "Question 8": "Tes notes baissent-elles à cause de ce que tu vis au collège ?",
+        "Question 9": "Te sens-tu démotivé(e) à cause de ce que tu vis au collège ?",
+        "Question 10": "As-tu du mal à faire tes devoirs à cause de ce que tu vis au collège ?",
+        "Question 11": "As-tu du mal à t’endormir ou fais-tu des cauchemars à cause de ce que tu vis au collège ?",
+        "Question 12": "As-tu mal au ventre ou à la tête à cause de ce que tu vis au collège ?",
+        "Question 13": "Est-ce que tu te sens triste à cause de ce que tu vis au collège ?",
+        "Question 14": "Est-ce que tu te sens seul(e) au collège ?",
+        "Question 15": "As-tu peur d’aller en récréation à cause d’un ou plusieurs élèves ?",
+        "Question 16": "Te mets-tu en colère ou es-tu agressif(ve) sans savoir pourquoi ?",
+        "Question 17": "Es-tu exclu(e) des groupes de travail par un ou plusieurs élèves ?",
+        "Question 18": "As-tu été mis(e) à l’écart dans la cour par un ou plusieurs élèves ?",
+        "Question 19": "Manges-tu seul(e) à la cantine ?",
+        "Question 20": "Est-ce qu’un ou plusieurs élèves t'empêchent de déjeuner tranquillement à la cantine ?",
+        "Question 21": "Est-ce qu’un ou plusieurs élèves se moquent de toi ou t’insultent ?",
+        "Question 22": "Est-ce qu’un ou plusieurs élèves font courir des rumeurs sur toi ?",
+        "Question 23": "Est-ce qu’un ou plusieurs élèves te rabaissent ou t'humilient ?",
+        "Question 24": "Est-ce qu’un ou plusieurs élèves t’ont déjà menacé(e) ?",
+        "Question 25": "T’es-tu bagarré(e) avec un ou plusieurs élèves ?",
+        "Question 26": "Est-ce qu’un ou plusieurs élèves t'ont bousculé(e) volontairement ?",
+        "Question 27": "As-tu été agressé(e) physiquement par un ou plusieurs élèves ?",
+        "Question 28": "Est-ce qu’un ou plusieurs élèves t’ont volé des affaires ou ont menacé de le faire ?",
+        "Question 29": "As-tu participé à un jeu qui te semble dangereux à la demande d’un ou plusieurs élèves ?",
+        "Question 30": "As-tu été embêté(e) quand tu étais aux toilettes par un ou plusieurs élèves ?",
+        "Question 31": "Est-ce qu’un ou plusieurs élèves ont essayé de te retirer tes habits ?",
+        "Question 32": "As-tu vu ou reçu des messages insultants ou menaçants en ligne / par téléphone ?",
+        "Question 33": "Des élèves font-ils circuler sans ton accord des photos ou messages sur toi ?",
+        "Question 34": "Des élèves font-ils circuler sans ton accord des photos ou vidéos intimes de toi ?",
+        "Question 35": "Des élèves font-ils circuler sans ton accord tes coordonnées en ligne / par téléphone ?",
+        "Question 36": "Es-tu victime d’insultes à caractère sexuel en ligne / par téléphone ?",
+        "Question 37": "As-tu subi des violences à caractère sexuel de la part d’un ou plusieurs élèves ?",
+        "Question 38": "Est-ce toujours par le ou les mêmes élèves ?",
+        "Question 39": "As-tu déjà demandé de l’aide à un(e) autre élève ?",
+        "Question 40": "As-tu déjà demandé de l’aide à tes parents ?",
+        "Question 41": "As-tu déjà demandé de l’aide au personnel éducatif ?",
+        "Question 42": "As-tu au moins un(e) ami(e) dans ton collège ?",
+        "Question 43": "Connais-tu le numéro de téléphone contre le harcèlement 3018 ?",
+        "Question 44": "Si oui, as-tu déjà appelé ou as-tu eu l’intention de le faire ?",
+        "Question 45": "As-tu déjà, avec d’autres élèves, embêté un(e) autre élève ?",
+        "Question 46": "Connais-tu un(e) élève harcelé(e) dans ton collège ?",
+        "Question 47": "Connais-tu un(e) élève harcelé(e) dans ta classe ?",
+        "Question 48": "Si tu le souhaites, tu peux renseigner ton nom/prénom :"
+    };
+
+    rawInput.addEventListener('input', () => analyze(rawInput.value));
+    usePhareLabels.addEventListener('change', () => analyze(rawInput.value));
+    classFilter.addEventListener('change', () => analyze(rawInput.value));
+
+    function parseTSVLine(line) {
+        return line.split('\t').map(cell => cell.replace(/^"|"$/g, '').trim());
+    }
+
+    function analyze(text) {
+        const lines = text.split(/\r?\n/).filter(l => l.trim() !== '');
+        if (lines.length < 3) {
+            summaryBar.innerHTML = '';
+            questionsGrid.innerHTML = '<p style="color:#666;">Collez les 3 lignes minimum issues de PRONOTE (En-têtes questions, sous-en-têtes modalités, ligne de résultats).</p>';
+            parsedQuestions = [];
+            return;
+        }
+
+        const rowQuestions = parseTSVLine(lines[0]);
+        const rowSub = parseTSVLine(lines[1]);
+        const rowData = parseTSVLine(lines[2]);
+        const hasIndividualRows = lines.length > 3;
+
+        const population = rowData[0] || 'Population';
+        const popMatch = population.match(/\((\d+)\)/);
+        const totalPop = popMatch ? parseInt(popMatch[1], 10) : 0;
+        const maxCols = Math.max(rowQuestions.length, rowSub.length, rowData.length);
+
+        const questions = [];
+        let currentQ = null;
+
+        for (let i = 2; i < maxCols; i++) {
+            const qName = rowQuestions[i] || '';
+            const subName = rowSub[i] || '';
+            const val = rowData[i] || '';
+
+            if (qName !== '') {
+                currentQ = { title: qName, repondu: '', items: [], colStart: i };
+                questions.push(currentQ);
+            }
+            if (!currentQ) continue;
+
+            if (subName.toLowerCase() === 'répondu') {
+                currentQ.repondu = val;
+            } else if (subName !== '') {
+                currentQ.items.push({ label: subName, value: val, colIndex: i });
+            }
+        }
+
+        // Peupler le sélecteur de classes depuis Question 1
+        const q1 = questions.find(q => q.title === 'Question 1');
+        if (q1 && classFilter.options.length <= 1) {
+            q1.items.forEach(item => {
+                const opt = document.createElement('option');
+                opt.value = item.label;
+                opt.textContent = item.label;
+                classFilter.appendChild(opt);
+            });
+        }
+
+        const selectedClass = classFilter.value;
+        const individualRows = lines.slice(3).map(parseTSVLine);
+
+        if (selectedClass !== 'ALL' && !hasIndividualRows) {
+            summaryBar.innerHTML = `<div class="stat-card" style="border-left-color:#c9191e;"><div class="stat-label">Filtrage impossible sur synthèse globale</div><div class="stat-value" style="font-size:1rem;color:#c9191e;">Le CSV collé ne contient que la ligne globale « ${population} ». Filtrez par classe dans PRONOTE avant de copier, ou collez l'export avec les lignes élèves.</div></div>`;
+            questionsGrid.innerHTML = '';
+            alertPanel.style.display = 'none';
+            return;
+        }
+
+        if (hasIndividualRows) {
+            renderAlerts(individualRows, questions, selectedClass);
+        } else {
+            alertPanel.style.display = 'none';
+        }
+
+        if (selectedClass !== 'ALL' && hasIndividualRows) {
+            const q1Item = q1 ? q1.items.find(it => it.label === selectedClass) : null;
+            const classCol = q1Item ? q1Item.colIndex : -1;
+            const filteredRows = classCol >= 0 ? individualRows.filter(r => (r[classCol] || '').toUpperCase() === 'X') : [];
+            const effClasse = classCounts[selectedClass] || filteredRows.length;
+
+            const classQuestions = questions.map(q => {
+                let repCount = 0;
+                const repCol = rowSub.findIndex((s, idx) => idx >= q.colStart && idx < (q.colStart + q.items.length + 2) && s.toLowerCase() === 'répondu');
+                filteredRows.forEach(r => {
+                    const hasX = q.items.some(it => (r[it.colIndex] || '').toUpperCase() === 'X');
+                    if (hasX || (repCol >= 0 && (r[repCol] || '').toUpperCase() === 'X')) repCount++;
+                });
+                const items = q.items.map(it => {
+                    const count = filteredRows.filter(r => (r[it.colIndex] || '').toUpperCase() === 'X').length;
+                    const pct = repCount > 0 ? Math.round((count / repCount) * 100) : 0;
+                    return { label: it.label, value: `${pct}%`, exactCount: count };
+                });
+                const repPct = effClasse > 0 ? Math.round((repCount / effClasse) * 100) + '%' : '';
+                return { title: q.title, repondu: repPct, exactRep: repCount, items };
+            });
+
+            parsedQuestions = classQuestions;
+            renderClassPanel(totalPop, questions);
+            render(`${selectedClass} (${filteredRows.length} répondants)`, effClasse, classQuestions, true);
+            return;
+        }
+
+        parsedQuestions = questions;
+        renderClassPanel(totalPop, questions);
+        render(population, totalPop, questions, false);
+    }
+
+    function renderAlerts(individualRows, questions, selectedClass) {
+        const q1 = questions.find(q => q.title === 'Question 1');
+        const q48 = questions.find(q => q.title === 'Question 48');
+        const q48Col = q48 ? q48.colStart : -1;
+
+        const alerts = [];
+        individualRows.forEach(r => {
+            const eleveId = r[0] || '';
+            if (!eleveId) return;
+            let classe = '—';
+            if (q1) {
+                const found = q1.items.find(it => (r[it.colIndex] || '').toUpperCase() === 'X');
+                if (found) classe = found.label;
+            }
+            if (selectedClass !== 'ALL' && classe !== selectedClass) return;
+
+            const signals = [];
+            questions.forEach(q => {
+                const qNum = parseInt(q.title.replace(/\D/g, ''), 10);
+                if (qNum >= 4 && qNum <= 37) {
+                    q.items.forEach(it => {
+                        if ((it.label === 'Souvent' || it.label === 'Très souvent') && (r[it.colIndex] || '').toUpperCase() === 'X') {
+                            const lib = PHARE_LABELS[q.title] ? `${q.title} (${PHARE_LABELS[q.title]})` : q.title;
+                            signals.push(`<strong>${it.label}</strong> : ${lib}`);
+                        }
+                    });
+                }
+            });
+
+            if (signals.length > 0) {
+                const hasTresSouvent = signals.some(s => s.includes('Très souvent'));
+                const score = (hasTresSouvent ? 10 : 0) + signals.length;
+                const level = (hasTresSouvent || signals.length >= 3) ? { label: 'Critique', cls: 'badge-critique' }
+                    : (signals.length === 2 ? { label: 'Élevé', cls: 'badge-eleve' } : { label: 'À suivre', cls: 'badge-suivre' });
+                const nomPrenom = q48Col >= 0 ? (r[q48Col] || 'Non renseigné') : 'Non renseigné';
+                alerts.push({ eleveId, classe, nomPrenom, signals, score, level });
+            }
+        });
+
+        alerts.sort((a, b) => b.score - a.score);
+
+        if (alerts.length === 0) {
+            currentAlerts = [];
+            alertPanel.style.display = 'none';
+            return;
+        }
+        currentAlerts = alerts;
+        alertPanel.style.display = 'block';
+        alertTableBody.innerHTML = alerts.map(a => `
+            <tr>
+                <td><span class="badge ${a.level.cls}">${a.level.label}</span></td>
+                <td><strong>${a.eleveId}</strong></td>
+                <td>${a.classe}</td>
+                <td><strong>${a.nomPrenom}</strong></td>
+                <td>${a.signals.join('<br>')}</td>
+            </tr>
+        `).join('');
+    }
+
+    function renderClassPanel(totalPop, questions) {
+        const q1 = questions.find(q => q.title === 'Question 1' && q.items.length > 0);
+        if (!q1 || !totalPop) {
+            classPanel.style.display = 'none';
+            return;
+        }
+        classPanel.style.display = 'block';
+        const pctRep = parseFloat((q1.repondu || '').replace('%', '').replace(',', '.')) || 0;
+        const nbRepTotal = Math.round(totalPop * pctRep / 100);
+
+        classTableBody.innerHTML = q1.items.map(item => {
+            const pct = parseFloat(item.value.replace('%', '').replace(',', '.')) || 0;
+            const nbRepClasse = Math.round(nbRepTotal * pct / 100);
+            const eff = classCounts[item.label] || '';
+            const taux = eff > 0 ? Math.round((nbRepClasse / eff) * 100) + '%' : '—';
+            return `
+                <tr>
+                    <td><strong>${item.label}</strong></td>
+                    <td>~${nbRepClasse} élèves (${item.value})</td>
+                    <td><input type="number" min="1" class="class-input" value="${eff}" placeholder="Ex: 26" oninput="updateClassCount('${item.label.replace(/'/g, "\\'")}', this.value)"></td>
+                    <td><strong>${taux}</strong></td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    window.copyCPESynthesis = function() {
+        if (!currentAlerts.length) return alert('Aucune situation signalée à copier.');
+        const lines = [
+            'Objet : Synthèse Grille d\'auto-évaluation — Élèves à recevoir en priorité',
+            '',
+            'Bonjour,',
+            '',
+            `L\'analyse du questionnaire fait apparaître ${currentAlerts.length} élève(s) ayant déclaré des situations préoccupantes (« Souvent » ou « Très souvent ») :`,
+            ''
+        ];
+        currentAlerts.forEach(a => {
+            const cleanSignals = a.signals.map(s => '  - ' + s.replace(/<\/?strong>/g, '')).join('\n');
+            lines.push(`• ${a.eleveId} | Classe : ${a.classe} | Identité (Q48) : ${a.nomPrenom}`);
+            lines.push(cleanSignals);
+            lines.push('');
+        });
+        lines.push('Document confidentiel — à traiter dans le cadre du suivi pHARe / Vie scolaire.');
+        navigator.clipboard.writeText(lines.join('\n')).then(() => {
+            alert('Synthèse CPE copiée dans le presse-papiers.');
+        });
+    };
+
+    window.openVisualCPESynthesis = function() {
+        if (!currentAlerts.length) return alert('Aucune situation signalée.');
+        const nbCrit = currentAlerts.filter(a => a.level.label === 'Critique').length;
+        const nbElev = currentAlerts.filter(a => a.level.label === 'Élevé').length;
+        const nbSuiv = currentAlerts.filter(a => a.level.label === 'À suivre').length;
+
+        const cards = currentAlerts.map(a => {
+            const color = a.level.label === 'Critique' ? '#c9191e' : (a.level.label === 'Élevé' ? '#d96b00' : '#b58900');
+            return `
+                <div style="border:1px solid #ddd; border-left:6px solid ${color}; border-radius:6px; padding:12px 14px; margin-bottom:10px; break-inside:avoid; background:#fff;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                        <div>
+                            <span style="background:${color}; color:#fff; padding:2px 8px; border-radius:10px; font-size:11px; font-weight:700; margin-right:8px;">${a.level.label.toUpperCase()}</span>
+                            <strong style="font-size:15px;">${a.nomPrenom !== 'Non renseigné' ? a.nomPrenom : a.eleveId}</strong>
+                            <span style="color:#666; font-size:13px;">(${a.eleveId})</span>
+                        </div>
+                        <span style="background:#004db3; color:#fff; padding:2px 8px; border-radius:4px; font-weight:700; font-size:12px;">${a.classe}</span>
+                    </div>
+                    <ul style="margin:4px 0 0 18px; padding:0; font-size:13px; color:#222; line-height:1.45;">
+                        ${a.signals.map(s => `<li>${s}</li>`).join('')}
+                    </ul>
+                </div>
+            `;
+        }).join('');
+
+        const win = window.open('', '_blank');
+        win.document.write(`<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>Synthèse CPE — Collège Jean Jaurès</title>
+        <style>body{font-family:'Segoe UI',Arial,sans-serif; margin:20mm; color:#222;} @media print{body{margin:10mm;} .no-print{display:none;}}</style></head><body>
+        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:3px solid #004db3; padding-bottom:10px; margin-bottom:16px;">
+            <div><h1 style="margin:0; font-size:18px; color:#004db3;">Synthèse CPE — Grille d'auto-évaluation (pHARe)</h1><div style="font-size:12px; color:#666;">Collège Jean Jaurès — Document confidentiel</div></div>
+            <button class="no-print" onclick="window.print()" style="padding:8px 16px; background:#004db3; color:#fff; border:none; border-radius:6px; font-weight:600; cursor:pointer;">🖨️ Imprimer / PDF</button>
+        </div>
+        <div style="display:flex; gap:12px; margin-bottom:18px;">
+            <div style="flex:1; background:#fff5f5; border:1px solid #f5c2c7; border-left:5px solid #c9191e; padding:10px; border-radius:6px;"><div style="font-size:11px; color:#666;">CRITIQUE</div><div style="font-size:22px; font-weight:700; color:#c9191e;">${nbCrit}</div></div>
+            <div style="flex:1; background:#fff8f0; border:1px solid #ffe0b2; border-left:5px solid #d96b00; padding:10px; border-radius:6px;"><div style="font-size:11px; color:#666;">ÉLEVÉ</div><div style="font-size:22px; font-weight:700; color:#d96b00;">${nbElev}</div></div>
+            <div style="flex:1; background:#fffdf0; border:1px solid #fef08a; border-left:5px solid #b58900; padding:10px; border-radius:6px;"><div style="font-size:11px; color:#666;">À SUIVRE</div><div style="font-size:22px; font-weight:700; color:#b58900;">${nbSuiv}</div></div>
+        </div>
+        ${cards}
+        </body></html>`);
+        win.document.close();
+    };
+
+    window.updateClassCount = function(classe, val) {
+        const n = parseInt(val, 10);
+        if (n > 0) classCounts[classe] = n;
+        else delete classCounts[classe];
+        analyze(rawInput.value);
+    };
+
+    function render(population, totalPop, questions, isExact = false) {
+        summaryBar.innerHTML = `
+            <div class="stat-card">
+                <div class="stat-label">Population</div>
+                <div class="stat-value">${population}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Questions détectées</div>
+                <div class="stat-value">${questions.length}</div>
+            </div>
+        `;
+
+        questionsGrid.innerHTML = questions.map(q => {
+            const pctRep = parseFloat((q.repondu || '').replace('%', '').replace(',', '.')) || 0;
+            const nbRep = isExact ? (q.exactRep || 0) : (totalPop ? Math.round(totalPop * pctRep / 100) : 0);
+
+            const bars = q.items.map(item => {
+                const num = parseFloat(item.value.replace('%', '').replace(',', '.')) || 0;
+                const nbItem = isExact ? (item.exactCount || 0) : (nbRep ? Math.round(nbRep * num / 100) : 0);
+                const prefix = isExact ? '' : '~';
+                const displayVal = (isExact || nbRep) ? `${prefix}${nbItem} él. (${item.value})` : item.value;
+                const lblLower = item.label.toLowerCase();
+                let colorCls = '';
+                if (lblLower === 'jamais') colorCls = 'c-jamais';
+                else if (lblLower === 'parfois') colorCls = 'c-parfois';
+                else if (lblLower === 'souvent') colorCls = 'c-souvent';
+                else if (lblLower.includes('très souvent')) colorCls = 'c-tres-souvent';
+                return `
+                    <div class="bar-row">
+                        <div class="bar-meta">
+                            <span>${item.label}</span>
+                            <strong>${displayVal}</strong>
+                        </div>
+                        <div class="bar-track">
+                            <div class="bar-fill ${colorCls}" style="width: ${Math.min(100, Math.max(0, num))}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            const labelText = (usePhareLabels.checked && PHARE_LABELS[q.title]) ? `${q.title} — ${PHARE_LABELS[q.title]}` : q.title;
+            const repBadge = q.repondu ? (nbRep ? `Répondu : ${q.repondu} (~${nbRep} él.)` : `Répondu : ${q.repondu}`) : '';
+            return `
+                <div class="q-card">
+                    <div class="q-header">
+                        <span class="q-title">${labelText}</span>
+                        ${repBadge ? `<span class="q-repondu">${repBadge}</span>` : ''}
+                    </div>
+                    ${bars || '<div style="color:#888;font-size:0.85rem;">Aucune modalité chiffrée</div>'}
+                </div>
+            `;
+        }).join('');
+    }
+
+    function exportCleanCSV() {
+        if (!parsedQuestions.length) return alert('Aucune donnée à exporter.');
+        const rows = [['Question', 'Taux de réponse', 'Modalité', 'Valeur']];
+        parsedQuestions.forEach(q => {
+            q.items.forEach(item => {
+                rows.push([q.title, q.repondu, item.label, item.value]);
+            });
+        });
+        const csv = rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(';')).join('\n');
+        const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'sondage_pronote_exploitable.csv';
+        a.click();
+    }
+
+    window.saveSession = function() {
+        const data = {
+            raw: rawInput.value,
+            classCounts,
+            usePhare: usePhareLabels.checked
+        };
+        localStorage.setItem('pronote_sondage_session', JSON.stringify(data));
+        alert('Session mémorisée localement dans votre navigateur.');
+    };
+
+    window.exportSessionFile = function() {
+        if (!rawInput.value.trim()) return alert('Aucune donnée à exporter.');
+        const data = {
+            raw: rawInput.value,
+            classCounts,
+            usePhare: usePhareLabels.checked,
+            savedAt: new Date().toISOString()
+        };
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'session_sondage_pronote.json';
+        a.click();
+    };
+
+    window.importSessionFile = function(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            try {
+                const data = JSON.parse(e.target.result);
+                if (data.raw) rawInput.value = data.raw;
+                if (data.classCounts) classCounts = data.classCounts;
+                if (typeof data.usePhare === 'boolean') usePhareLabels.checked = data.usePhare;
+                analyze(rawInput.value);
+            } catch (err) {
+                alert('Fichier de session invalide.');
+            }
+        };
+        reader.readAsText(file);
+    };
+
+    window.onload = () => {
+        const saved = localStorage.getItem('pronote_sondage_session');
+        if (saved) {
+            try {
+                const data = JSON.parse(saved);
+                if (data.raw) rawInput.value = data.raw;
+                if (data.classCounts) classCounts = data.classCounts;
+                if (typeof data.usePhare === 'boolean') usePhareLabels.checked = data.usePhare;
+                if (rawInput.value) analyze(rawInput.value);
+            } catch (e) {}
+        }
+    };
+
+    function loadDemo() {
+        rawInput.value = `Nom\tPrénom\t"Question 1"\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t"Question 2"\t"Question 3"\t\t\t\t\t\t\t"Question 4"\t\t\t\t\t"Question 38"\t\t\n\t\trépondu\t"6e A"\t"5e A"\t"4e A"\t"3e A"\t"6e B"\t"6e C"\t"6e D"\t"5e B"\t"5e C"\t"5e D"\t"4e B"\t"4e C"\t"4e D"\t"3e B"\t"3e C"\t"3e D"\tréponse\trépondu\t"2011 ou avant"\t2012\t2013\t2014\t2015\t"2016 ou après"\trépondu\tJamais\tParfois\tSouvent\t"Très souvent"\trépondu\tOui\tNon\n"Élèves (404)"\t\t54%\t8%\t5%\t4%\t4%\t5%\t7%\t4%\t6%\t6%\t8%\t6%\t8%\t6%\t6%\t6%\t8%\t53%\t55%\t1%\t23%\t26%\t26%\t22%\t1%\t55%\t93%\t6%\t0%\t0%\t39%\t21%\t79%`;
+        analyze(rawInput.value);
+    }
+</script>
+</body>
+</html>
