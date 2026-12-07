@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Générateur de Coupons RPP - Collège Jean Jaurès</title>
+    <!-- Importation de Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+    <!-- Librairie pour lire les fichiers Excel (XLSX) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        :root {
+            --primary: #004db3; /* Bleu institutionnel */
+            --secondary: #e6efff;
+            --text: #333;
+            --border: #ccc;
+            --bg-toolbar: #ffffff;
+        }
+
+        body {
+            font-family: 'Roboto', 'Segoe UI', Tahoma, sans-serif;
+            background-color: #f0f2f5;
+            margin: 0;
+            padding: 0;
+            color: var(--text);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* BARRE D'OUTILS (Non imprimée) */
+        .toolbar {
+            background: var(--bg-toolbar);
+            padding: 15px 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 10;
+            gap: 20px;
+            border-bottom: 3px solid var(--primary);
+        }
+
+        .brand {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .controls-wrapper {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .controls-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #f8f9fa;
+            padding: 8px 15px;
+            border-radius: 8px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .controls-group label {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #555;
+        }
+
+        .controls-group input[type="text"] {
+            padding: 6px 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-family: inherit;
+            font-size: 0.95rem;
+            color: var(--primary);
+            font-weight: bold;
+            width: 180px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: 6px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.95rem;
+        }
+
+        .btn-primary { background-color: var(--primary); color: white; }
+        .btn-primary:hover { background-color: #003380; }
+        
+        .btn-secondary { background-color: #e2e6ea; color: #333; }
+        .btn-secondary:hover { background-color: #dbe0e5; }
+        .btn-secondary:active { background-color: #cdd3db; }
+
+        input[type="file"] { display: none; }
+
+        /* ZONE D'APERÇU */
+        .preview-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 40px;
+            background: #525659;
+        }
+
+        .paper-sheet {
+            background: white;
+            width: 210mm; /* A4 */
+            min-height: 297mm;
+            margin: 0 auto;
+            /* Marges d'impression standard */
+            padding: 10mm; 
+            box-shadow: 0 0 15px rgba(0,0,0,0.3);
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* LIGNE CONTENANT 2 COUPONS */
+        .coupon-row {
+            display: flex;
+            width: 100%;
+            border-bottom: 2px dashed #999;
+            padding-bottom: 10mm;
+            margin-bottom: 10mm;
+            page-break-inside: avoid;
+        }
+        
+        .coupon-row:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        /* SÉPARATEUR VERTICAL (Gouttière centrale) */
+        .vertical-separator {
+            width: 0;
+            border-left: 2px dashed #999; 
+            margin: 0 10mm; 
+            position: relative;
+        }
+        
+        .vertical-separator::after {
+            content: '✂️';
+            position: absolute;
+            top: 50%;
+            left: -8px;
+            font-size: 12px;
+            background: white;
+        }
+
+        /* STYLE DU COUPON */
+        .coupon {
+            flex: 1;
+            border: 1px solid #ccc;
+            border-left: 6px solid var(--primary);
+            padding: 0;
+            box-sizing: border-box;
+            background: white;
+            position: relative;
+            font-size: 11pt;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .coupon-header {
+            background-color: #f8f9fa;
+            border-bottom: 1px solid #eee;
+            padding: 10px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        .header-titles {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .college-name {
+            font-weight: 700;
+            color: var(--primary);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+        }
+
+        .rpp-title {
+            font-weight: 700;
+            color: #222;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .student-class {
+            background: var(--primary);
+            color: white;
+            padding: 3px 10px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        .coupon-body {
+            padding: 12px 18px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .row {
+            display: flex;
+            align-items: baseline;
+            margin-bottom: 5px;
+        }
+
+        .label {
+            color: #666;
+            width: 95px;
+            flex-shrink: 0;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 500;
+        }
+
+        .value {
+            font-weight: 600;
+            color: #222;
+            flex: 1;
+        }
+
+        .value.student-name {
+            font-size: 1.15rem;
+            color: var(--primary);
+        }
+
+        .sub-text {
+            display: block;
+            font-weight: 400;
+            font-size: 0.85em;
+            color: #777;
+            font-style: italic;
+            margin-top: 2px;
+        }
+
+        /* Bloc central Horaire/Lieu */
+        .highlight-box {
+            background-color: #f0f7ff;
+            border: 1px dashed var(--primary);
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 6px;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        .highlight-item {
+            text-align: center;
+        }
+
+        .highlight-label {
+            display: block; 
+            font-size: 0.8rem; 
+            color: #666; 
+            margin-bottom: 2px;
+            text-transform: uppercase;
+        }
+
+        .time-big {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        .room-big {
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: #333;
+        }
+
+        .footer-info {
+            margin-top: auto;
+            font-size: 0.82em;
+            color: #444;
+            text-align: center;
+            border-top: 1px solid #eee;
+            padding-top: 8px;
+            line-height: 1.35;
+        }
+
+        .footer-consigne {
+            display: block;
+            font-weight: 600;
+            color: #222;
+            margin-top: 3px;
+        }
+
+        /* IMPRESSION */
+        @media print {
+            @page { margin: 10mm; size: A4 portrait; }
+            body { background: white; height: auto; display: block; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .toolbar, .no-print { display: none !important; }
+            .preview-area { padding: 0; overflow: visible; background: white; }
+            
+            .paper-sheet { 
+                box-shadow: none; 
+                margin: 0; 
+                padding: 0; 
+                width: 100%; 
+                display: block;
+            }
+
+            .coupon-row {
+                break-inside: avoid;
+                border-bottom: 1px dashed #000;
+            }
+            
+            .vertical-separator {
+                border-left: 1px dashed #000;
+            }
+            .vertical-separator::after { display: none; }
+
+            .coupon {
+                border: 1px solid #000;
+            }
+            
+            /* Contraste N&B */
+            .highlight-box { border: 1px solid #666; background-color: #f2f2f2 !important; }
+            .student-class { background-color: #000 !important; color: white !important; }
+            .college-name, .rpp-title, .time-big, .value.student-name { color: #000 !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Barre d'outils -->
+    <div class="toolbar">
+        <div class="brand">
+            🏫 Collège Jean Jaurès — Coupons RPP
+        </div>
+
+        <div class="controls-wrapper">
+            <div class="controls-group">
+                <label for="dateInput">📅 Date :</label>
+                <input type="text" id="dateInput" placeholder="Ex: Mardi 12 Décembre" value="Mardi 12 Décembre">
+            </div>
+
+            <div class="controls-group">
+                <label for="fileInput" class="btn btn-secondary" style="margin:0; font-weight:600; cursor:pointer;">
+                    📂 Charger CSV/XLSX
+                </label>
+                <input type="file" id="fileInput" accept=".csv, .xlsx, .xls">
+                <span id="file-name" style="font-size:0.85rem; color:#555; font-style:italic;">Mode Démo</span>
+            </div>
+        </div>
+
+        <button onclick="window.print()" class="btn btn-primary">
+            🖨️ Imprimer
+        </button>
+    </div>
+
+    <!-- Zone de visualisation -->
+    <div class="preview-area">
+        <div id="paper-sheet" class="paper-sheet">
+            <!-- Les coupons seront injectés ici -->
+        </div>
+    </div>
+
+    <script>
+        // --- ÉTAT DE L'APPLICATION ---
+        let currentCoupons = [];
+
+        // Données démo (structure simple)
+        const DEMO_DATA = [
+            { heure: "16h50", duree: "10 min", prof: "Mme GOMILA", eleve: "AUPRÊTRE Leila", classe: "6A", salle: "s 02" },
+            { heure: "18h20", duree: "10 min", prof: "M. BEGAY", eleve: "BABIN Lola", classe: "6D", salle: "Gymnase" },
+            { heure: "17h50", duree: "10 min", prof: "M. DONK", eleve: "THOUVENIN Tahys", classe: "6D", salle: "s 12" },
+            { heure: "17h40", duree: "10 min", prof: "Mme BOULAY", eleve: "BIBAUD JAMAULT Solam", classe: "6A", salle: "s 02" },
+            { heure: "17h50", duree: "10 min", prof: "M. AMBLAT", eleve: "TONDEREAU Lou", classe: "5B", salle: "s 06" },
+        ];
+
+        // --- INITIALISATION ---
+        const container = document.getElementById('paper-sheet');
+        const fileInput = document.getElementById('fileInput');
+        const fileNameDisplay = document.getElementById('file-name');
+        const dateInput = document.getElementById('dateInput');
+
+        window.onload = () => {
+            currentCoupons = DEMO_DATA;
+            renderCoupons();
+        };
+
+        dateInput.addEventListener('input', () => { renderCoupons(); });
+
+        // --- GESTION FICHIERS ---
+        fileInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            fileNameDisplay.textContent = file.name;
+            const fileExt = file.name.split('.').pop().toLowerCase();
+            if (fileExt === 'csv') processCSV(file);
+            else if (['xlsx', 'xls'].includes(fileExt)) processExcel(file);
+            else alert("Format non supporté.");
+        });
+
+        function processCSV(file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const lines = e.target.result.split('\n');
+                const extractedData = [];
+                lines.forEach(line => {
+                    if (!line || line.trim() === '') return;
+                    const cols = parseCSVLine(line);
+                    const coupon = mapColumnsToCoupon(cols);
+                    if (coupon) extractedData.push(coupon);
+                });
+                currentCoupons = extractedData;
+                renderCoupons();
+            };
+            reader.readAsText(file, 'ISO-8859-1');
+        }
+
+        function processExcel(file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const data = new Uint8Array(e.target.result);
+                const workbook = XLSX.read(data, {type: 'array'});
+                const firstSheetName = workbook.SheetNames[0];
+                const worksheet = workbook.Sheets[firstSheetName];
+                const rows = XLSX.utils.sheet_to_json(worksheet, {header: 1});
+                const extractedData = [];
+                rows.forEach(row => {
+                    if (Array.isArray(row) && row.length > 0) {
+                         const coupon = mapColumnsToCoupon(row);
+                         if (coupon) extractedData.push(coupon);
+                    }
+                });
+                currentCoupons = extractedData;
+                renderCoupons();
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        function mapColumnsToCoupon(cols) {
+            if (cols.length < 8) return null;
+            const getVal = (idx) => (cols[idx] ? String(cols[idx]).trim() : "");
+            if (getVal(0).toLowerCase().includes("heure")) return null;
+            return {
+                heure: getVal(0), duree: getVal(1), prof: getVal(3),
+                eleve: getVal(7), classe: getVal(8), salle: getVal(11) || "Salle non définie"
+            };
+        }
+
+        function parseCSVLine(line) {
+            const result = [];
+            let start = 0, insideQuote = false;
+            for (let i = 0; i < line.length; i++) {
+                if (line[i] === '"') insideQuote = !insideQuote;
+                else if (line[i] === ',' && !insideQuote) {
+                    let field = line.substring(start, i);
+                    if (field.startsWith('"') && field.endsWith('"')) field = field.slice(1, -1);
+                    result.push(field.trim());
+                    start = i + 1;
+                }
+            }
+            let lastField = line.substring(start);
+            if (lastField.startsWith('"') && lastField.endsWith('"')) lastField = lastField.slice(1, -1);
+            result.push(lastField.trim());
+            return result;
+        }
+
+        // --- RENDU PAR PAIRES (Optimisé Massicot) ---
+        function renderCoupons() {
+            container.innerHTML = '';
+            const userDate = dateInput.value || "Date non définie";
+            
+            if (!currentCoupons || currentCoupons.length === 0) {
+                container.innerHTML = '<div style="padding:50px; color:white; text-align:center">Aucune donnée valide.</div>';
+                return;
+            }
+
+            // Tri
+            currentCoupons.sort((a, b) => {
+                const classComparison = (a.classe || "").localeCompare(b.classe || "", 'fr', {numeric: true});
+                if (classComparison !== 0) return classComparison;
+                return (a.eleve || "").localeCompare(b.eleve || "", 'fr');
+            });
+
+            // Boucle par pas de 2 pour créer les lignes
+            for (let i = 0; i < currentCoupons.length; i += 2) {
+                const data1 = currentCoupons[i];
+                const data2 = currentCoupons[i+1];
+
+                const rowDiv = document.createElement('div');
+                rowDiv.className = 'coupon-row';
+
+                rowDiv.appendChild(createCouponElement(data1, userDate));
+
+                if (data2) {
+                    const separator = document.createElement('div');
+                    separator.className = 'vertical-separator';
+                    rowDiv.appendChild(separator);
+                    rowDiv.appendChild(createCouponElement(data2, userDate));
+                } else {
+                     const empty = document.createElement('div');
+                     empty.className = 'coupon';
+                     empty.style.border = 'none';
+                     empty.style.background = 'transparent';
+                     const separator = document.createElement('div');
+                     separator.className = 'vertical-separator';
+                     separator.style.border = 'none';
+                     rowDiv.appendChild(separator);
+                     rowDiv.appendChild(empty);
+                }
+
+                container.appendChild(rowDiv);
+            }
+        }
+
+        function createCouponElement(data, userDate) {
+            const div = document.createElement('div');
+            div.className = 'coupon';
+            div.innerHTML = `
+                <div class="coupon-header">
+                    <div class="header-titles">
+                        <div class="college-name">Collège Jean Jaurès</div>
+                        <div class="rpp-title">Remise de bulletin</div>
+                    </div>
+                    <div class="student-class">${data.classe}</div>
+                </div>
+                <div class="coupon-body">
+                    <div class="row">
+                        <span class="label">Élève</span>
+                        <div class="value student-name">${data.eleve}</div>
+                    </div>
+                    <div class="row" style="align-items:flex-start">
+                        <span class="label">Professeur</span>
+                        <div class="value">
+                            ${data.prof}
+                            <span class="sub-text">ou un autre membre de l'équipe pédagogique</span>
+                        </div>
+                    </div>
+                    
+                    <div class="highlight-box">
+                        <div class="highlight-item">
+                            <span class="highlight-label">${userDate} à</span>
+                            <span class="time-big">${data.heure}</span>
+                        </div>
+                        <div style="height:35px; border-left:1px solid #ccc; margin:0 15px;"></div>
+                        <div class="highlight-item">
+                            <span class="highlight-label">Lieu</span>
+                            <span class="room-big">${data.salle}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="footer-info">
+                        Durée prévue : ${data.duree} — Merci de vous présenter 5 min avant l'heure.
+                        <span class="footer-consigne">À coller dans le carnet de correspondance.</span>
+                    </div>
+                </div>
+            `;
+            return div;
+        }
+    </script>
+</body>
+</html>

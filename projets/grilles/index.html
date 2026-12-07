@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Préparer une grille A3 de remarques et de gratifications par classe à partir d'une liste d'élèves.">
+  <title>Grilles de classe A3</title>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    :root { color-scheme: light; --blue:#000091; --blue-soft:#e3e3fd; --ink:#161616; --muted:#666; --border:#ddd; --paper:#fff; --bg:#f6f6f6; }
+    * { box-sizing:border-box; }
+    body { margin:0; color:var(--ink); background:var(--bg); font:16px/1.45 Arial,Helvetica,sans-serif; }
+    header { background:var(--paper); border-bottom:4px solid var(--blue); padding:18px max(22px,calc((100vw - 1180px)/2)); }
+    header h1 { margin:0; color:var(--blue); font-size:1.45rem; }
+    header p { margin:5px 0 0; color:#444; }
+    main { max-width:1180px; margin:22px auto; padding:0 18px 42px; }
+    .steps { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:16px; }
+    .step, .panel { background:var(--paper); border:1px solid var(--border); border-radius:8px; }
+    .step { padding:11px 14px; color:#3a3a3a; }
+    .step b { display:block; color:var(--blue); font-size:.9rem; }
+    .panel { padding:18px; margin-bottom:16px; }
+    .panel h2 { margin:0 0 10px; font-size:1.1rem; }
+    .help { margin:0 0 14px; color:#555; font-size:.94rem; }
+    .file-row { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+    input[type=file] { max-width:100%; padding:8px; border:1px solid #aaa; border-radius:4px; background:white; }
+    .filename { color:#555; font-size:.9rem; }
+    .mapping { display:grid; grid-template-columns:repeat(3,minmax(160px,1fr)); gap:12px; margin-top:16px; }
+    label.field { display:block; font-weight:700; font-size:.9rem; }
+    select { display:block; width:100%; margin-top:5px; min-height:40px; border:1px solid #929292; border-radius:4px; padding:7px 9px; background:white; font:inherit; }
+    .classes-top { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+    .class-list { display:flex; gap:8px; flex-wrap:wrap; margin-top:14px; }
+    .class-choice { display:flex; gap:8px; align-items:center; padding:9px 12px; border:1px solid #aaa; border-radius:5px; background:#fff; cursor:pointer; }
+    .class-choice input { width:18px; height:18px; accent-color:var(--blue); }
+    .class-choice small { color:#555; }
+    .actions { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+    button { min-height:42px; padding:9px 16px; border:1px solid var(--blue); border-radius:4px; font:700 .95rem Arial, sans-serif; cursor:pointer; }
+    button.primary { background:var(--blue); color:#fff; }
+    button.secondary { background:#fff; color:var(--blue); }
+    button:disabled { opacity:.5; cursor:not-allowed; }
+    .status { margin:12px 0 0; color:#444; }
+    .status.error { color:#b00020; font-weight:700; }
+    .notice { margin-top:12px; font-size:.86rem; color:#555; }
+    #preview { display:grid; gap:18px; margin-top:22px; }
+    .preview-label { color:#444; font-size:.9rem; font-weight:700; margin-bottom:-12px; }
+    .sheet { background:white; box-shadow:0 2px 12px #0002; padding:10mm; color:#111; }
+    .sheet-head { display:flex; justify-content:space-between; align-items:flex-end; gap:12px; padding-bottom:4mm; border-bottom:1.3pt solid #222; margin-bottom:4mm; }
+    .sheet h2 { margin:0; font-size:24pt; line-height:1.05; }
+    .sheet .subtitle { color:#555; font-size:10pt; text-align:right; }
+    .grid { width:100%; border-collapse:collapse; table-layout:fixed; }
+    .grid th, .grid td { border:1px solid #333; }
+    .grid th { padding:3mm 2.5mm; text-align:left; font-size:12pt; line-height:1.2; background:#f0f0f0; }
+    .grid th:nth-child(1) { width:23%; }
+    .grid th:nth-child(2) { width:27%; }
+    .grid th:nth-child(3), .grid th:nth-child(4) { width:25%; }
+    .grid td { height:var(--row-height,7.2mm); padding:1mm 2.5mm; vertical-align:middle; font-size:10.5pt; overflow-wrap:anywhere; }
+    .grid td:first-child { font-weight:600; }
+    .empty-note { color:#555; padding:12px 0; }
+    @media (max-width:700px) {
+      .steps { grid-template-columns:1fr; gap:7px; }
+      .mapping { grid-template-columns:1fr; }
+      main { margin-top:14px; }
+      .panel { padding:14px; }
+      .sheet { overflow:auto; }
+    }
+    @page { size:A3 landscape; margin:10mm; }
+    @media print {
+      body { background:white; margin:0; }
+      header, main > :not(#preview), .preview-label { display:none !important; }
+      main { display:block; max-width:none; margin:0; padding:0; }
+      #preview { display:block; margin:0; }
+      .sheet { width:auto; min-height:0; margin:0; padding:0; box-shadow:none; break-after:page; page-break-after:always; }
+      .sheet:last-child { break-after:auto; page-break-after:auto; }
+      .sheet-head { margin-bottom:4mm; }
+      .grid { break-inside:auto; }
+      .grid tr { break-inside:avoid; page-break-inside:avoid; }
+      .grid th { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Grilles de classe A3</h1>
+    <p>Une feuille de suivi par classe, à compléter pendant le conseil.</p>
+  </header>
+  <main>
+    <div class="steps" aria-label="Étapes">
+      <div class="step"><b>1. Importer</b>Choisir un fichier Excel ou CSV de la liste des élèves.</div>
+      <div class="step"><b>2. Sélectionner</b>Vérifier les colonnes puis choisir les classes à imprimer.</div>
+      <div class="step"><b>3. Imprimer</b>Créer un PDF ou imprimer en A3 paysage.</div>
+    </div>
+
+    <section class="panel" aria-labelledby="import-title">
+      <h2 id="import-title">1. Importation de la liste</h2>
+      <p class="help">Le fichier est lu dans ce navigateur. Les données ne sont pas envoyées sur un serveur.</p>
+      <div class="file-row">
+        <input id="file" type="file" accept=".csv,.tsv,.txt,.xlsx,.xls" aria-label="Fichier Excel ou CSV">
+        <span id="filename" class="filename">Aucun fichier choisi</span>
+      </div>
+      <div id="mapping" class="mapping" hidden>
+        <label class="field">Colonne du nom<select id="nameCol"></select></label>
+        <label class="field">Colonne du prénom<select id="firstCol"></select></label>
+        <label class="field">Colonne de la classe<select id="classCol"></select></label>
+      </div>
+      <p id="status" class="status" role="status">Importe un fichier pour commencer.</p>
+      <p class="notice">Un fichier Excel peut contenir plusieurs onglets : le premier onglet non vide est utilisé. Les exports CSV avec séparateur point-virgule sont reconnus.</p>
+    </section>
+
+    <section class="panel" id="classPanel" aria-labelledby="class-title" hidden>
+      <div class="classes-top">
+        <div><h2 id="class-title">2. Classes à imprimer</h2><p class="help" id="classSummary"></p></div>
+        <div class="actions">
+          <button class="secondary" id="selectAll" type="button">Tout sélectionner</button>
+          <button class="secondary" id="selectNone" type="button">Tout désélectionner</button>
+        </div>
+      </div>
+      <div class="class-list" id="classList"></div>
+    </section>
+
+    <section class="panel" id="printPanel" hidden>
+      <div class="classes-top">
+        <div><h2>3. Aperçu et impression</h2><p class="help">L’aperçu présente les feuilles qui seront imprimées, une classe par page.</p></div>
+        <div class="actions"><button class="primary" id="print" type="button">Imprimer / enregistrer en PDF</button></div>
+      </div>
+    </section>
+    <div id="preview" aria-live="polite"></div>
+  </main>
+  <script>
+    (() => {
+      const el = id => document.getElementById(id);
+      const state = { headers: [], rows: [], classes: new Set(), filename: '' };
+      const aliases = {
+        name: ['nom', 'nom de famille', 'nom usuel', 'nom d usage', 'nom d\'usage'],
+        first: ['prenom', 'prénom', '1er prenom', 'premier prenom'],
+        class: ['classe', 'division', 'classe de l eleve', 'classe de l\'eleve']
+      };
+      const normalize = value => String(value ?? '').trim().toLocaleLowerCase('fr').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’']/g, ' ').replace(/\s+/g, ' ');
+      function setStatus(message, error = false) {
+        el('status').textContent = message;
+        el('status').className = error ? 'status error' : 'status';
+      }
+      function guessColumn(headers, key) {
+        const wanted = aliases[key].map(normalize);
+        let index = headers.findIndex(h => wanted.includes(normalize(h)));
+        if (index < 0 && key === 'name') index = headers.findIndex(h => normalize(h).includes('nom'));
+        if (index < 0 && key === 'first') index = headers.findIndex(h => normalize(h).includes('prenom'));
+        if (index < 0 && key === 'class') index = headers.findIndex(h => /classe|division/.test(normalize(h)));
+        return index;
+      }
+      function fillSelect(select, headers, chosen) {
+        const prompt = document.createElement('option'); prompt.value = ''; prompt.textContent = '— Choisir une colonne —';
+        select.replaceChildren(prompt, ...headers.map((name, i) => {
+          const option = document.createElement('option'); option.value = String(i); option.textContent = name || `Colonne ${i + 1}`; return option;
+        }));
+        if (chosen >= 0) select.value = String(chosen);
+        else select.value = '';
+      }
+      function csvRows(text) {
+        const sample = text.split(/\r?\n/, 5).filter(Boolean).join('\n');
+        const counts = [';', ',', '\t'].map(delimiter => ({ delimiter, count: (sample.match(new RegExp(delimiter === '\t' ? '\\t' : delimiter === ';' ? ';' : ',', 'g')) || []).length }));
+        const delimiter = counts.sort((a,b) => b.count-a.count)[0].delimiter;
+        const out = []; let row = [], field = '', quoted = false;
+        for (let i=0; i<text.length; i++) {
+          const ch = text[i];
+          if (ch === '"') { if (quoted && text[i+1] === '"') { field += '"'; i++; } else quoted = !quoted; }
+          else if (ch === delimiter && !quoted) { row.push(field); field = ''; }
+          else if ((ch === '\n' || ch === '\r') && !quoted) { if (ch === '\r' && text[i+1] === '\n') i++; row.push(field); if (row.some(v => v.trim())) out.push(row); row = []; field = ''; }
+          else field += ch;
+        }
+        row.push(field); if (row.some(v => v.trim())) out.push(row);
+        return out;
+      }
+      async function readFile(file) {
+        const extension = file.name.split('.').pop().toLowerCase();
+        let matrix;
+        if (['xlsx','xls'].includes(extension)) {
+          if (!window.XLSX) throw new Error('Le module de lecture Excel n’est pas disponible. Vérifie la connexion Internet puis recharge cette page, ou enregistre le classeur au format CSV.');
+          const workbook = XLSX.read(await file.arrayBuffer(), { type:'array' });
+          const sheet = workbook.Sheets[workbook.SheetNames.find(n => XLSX.utils.sheet_to_json(workbook.Sheets[n], {header:1, blankrows:false}).length)];
+          if (!sheet) throw new Error('Le classeur ne contient pas de feuille remplie.');
+          matrix = XLSX.utils.sheet_to_json(sheet, { header:1, defval:'', raw:false, blankrows:false });
+        } else {
+          let text = await file.text();
+          if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+          matrix = csvRows(text);
+        }
+        matrix = matrix.filter(row => row.some(cell => String(cell ?? '').trim()));
+        if (matrix.length < 2) throw new Error('Le fichier doit contenir une ligne d’en-têtes et au moins un élève.');
+        const headers = matrix[0].map((v,i) => String(v ?? '').trim() || `Colonne ${i+1}`);
+        const rows = matrix.slice(1).map(row => headers.map((_,i) => String(row[i] ?? '').trim()));
+        state.headers = headers; state.rows = rows; state.filename = file.name;
+        el('filename').textContent = file.name;
+        el('mapping').hidden = false;
+        fillSelect(el('nameCol'), headers, guessColumn(headers,'name'));
+        fillSelect(el('firstCol'), headers, guessColumn(headers,'first'));
+        fillSelect(el('classCol'), headers, guessColumn(headers,'class'));
+        renderClasses();
+        updateSelection();
+      }
+      function studentsByClass() {
+        if (['nameCol','firstCol','classCol'].some(id => el(id).value === '')) return new Map();
+        const nameIndex = Number(el('nameCol').value), firstIndex = Number(el('firstCol').value), classIndex = Number(el('classCol').value);
+        if ([nameIndex, firstIndex, classIndex].some(Number.isNaN)) return new Map();
+        const groups = new Map();
+        state.rows.forEach(row => {
+          const name = row[nameIndex] || '', first = row[firstIndex] || '', cls = row[classIndex] || '';
+          if (!cls || (!name && !first)) return;
+          if (!groups.has(cls)) groups.set(cls, []);
+          groups.get(cls).push({ name, first, display: [first, name].filter(Boolean).join(' ') });
+        });
+        for (const list of groups.values()) list.sort((a,b) => a.name.localeCompare(b.name,'fr',{sensitivity:'base'}) || a.first.localeCompare(b.first,'fr',{sensitivity:'base'}));
+        return new Map([...groups.entries()].sort((a,b) => a[0].localeCompare(b[0],'fr',{numeric:true,sensitivity:'base'})));
+      }
+      function renderClasses() {
+        const groups = studentsByClass();
+        const container = el('classList'); container.replaceChildren();
+        state.classes = new Set([...groups.keys()]);
+        for (const [className, students] of groups) {
+          const label = document.createElement('label'); label.className = 'class-choice';
+          const input = document.createElement('input'); input.type = 'checkbox'; input.checked = true; input.dataset.class = className;
+          input.addEventListener('change', updateSelection);
+          const title = document.createElement('span'); title.textContent = className;
+          const count = document.createElement('small'); count.textContent = `${students.length} élèves`;
+          label.append(input,title,count); container.append(label);
+        }
+        const countStudents = [...groups.values()].reduce((n, list) => n + list.length, 0);
+        el('classSummary').textContent = `${groups.size} classe${groups.size > 1 ? 's' : ''} · ${countStudents} élèves repérés.`;
+        el('classPanel').hidden = groups.size === 0;
+      }
+      function updateSelection() {
+        if (!state.rows.length) return;
+        const selected = [...el('classList').querySelectorAll('input:checked')].map(input => input.dataset.class);
+        const groups = studentsByClass();
+        const preview = el('preview'); preview.replaceChildren();
+        selected.forEach((className, idx) => {
+          const students = groups.get(className) || [];
+          const wrap = document.createElement('section'); wrap.className = 'preview-wrap';
+          const label = document.createElement('div'); label.className = 'preview-label'; label.textContent = `${idx+1} / ${selected.length} — ${className}`;
+          const sheet = document.createElement('article'); sheet.className = 'sheet';
+          const head = document.createElement('div'); head.className = 'sheet-head';
+          const title = document.createElement('h2'); title.textContent = className;
+          const subtitle = document.createElement('div'); subtitle.className = 'subtitle'; subtitle.textContent = 'Conseil de classe';
+          head.append(title, subtitle);
+          sheet.style.setProperty('--row-height', `${Math.min(7.2, Math.max(4.5, 245 / Math.max(1, students.length)))}mm`);
+          const table = document.createElement('table'); table.className = 'grid';
+          const thead = document.createElement('thead'), trh = document.createElement('tr');
+          ['Élève','Remarques','Gratifications négatives','Gratifications positives'].forEach(text => { const th=document.createElement('th'); th.scope='col'; th.textContent=text; trh.append(th); });
+          thead.append(trh); table.append(thead);
+          const tbody = document.createElement('tbody');
+          students.forEach(student => { const tr=document.createElement('tr'); const td=document.createElement('td'); td.textContent=student.display; tr.append(td,document.createElement('td'),document.createElement('td'),document.createElement('td')); tbody.append(tr); });
+          table.append(tbody); sheet.append(head,table); wrap.append(label,sheet); preview.append(wrap);
+        });
+        el('printPanel').hidden = selected.length === 0;
+        if (!selected.length) preview.innerHTML = '<p class="empty-note">Sélectionne au moins une classe pour afficher son aperçu.</p>';
+      }
+      el('file').addEventListener('change', async event => {
+        const file = event.target.files?.[0]; if (!file) return;
+        setStatus('Lecture du fichier…');
+        try { await readFile(file); setStatus(`${state.rows.length} lignes lues. Vérifie le choix des trois colonnes avant impression.`); }
+        catch (error) { state.rows=[]; el('classPanel').hidden=true; el('printPanel').hidden=true; el('preview').replaceChildren(); setStatus(error.message || 'Impossible de lire ce fichier.', true); }
+      });
+      ['nameCol','firstCol','classCol'].forEach(id => el(id).addEventListener('change', () => { renderClasses(); updateSelection(); }));
+      el('selectAll').addEventListener('click', () => { el('classList').querySelectorAll('input').forEach(i => i.checked=true); updateSelection(); });
+      el('selectNone').addEventListener('click', () => { el('classList').querySelectorAll('input').forEach(i => i.checked=false); updateSelection(); });
+      el('print').addEventListener('click', () => window.print());
+    })();
+  </script>
+</body>
+</html>
