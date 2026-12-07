@@ -225,6 +225,18 @@ noscript p{padding:40px; text-align:center}
   *,*::before,*::after{animation:none!important; transition:none!important}
   .pas{opacity:1} .bulle{opacity:1}
 }
+
+.btn.lock{cursor:pointer;font:inherit;background:#fff}
+.btn.lock:hover{background:color-mix(in srgb,var(--c) 10%, #fff)}
+#mdp{border:0;border-radius:16px;padding:22px 24px;max-width:380px;width:calc(100% - 32px);box-shadow:0 20px 60px rgba(0,0,0,.3);font:inherit}
+#mdp::backdrop{background:rgba(20,20,40,.5)}
+#mdp h3{margin:0 0 6px;font-size:1.1rem}#mdp p{margin:0 0 12px;font-size:.88rem;color:var(--muted)}
+#mdp input{width:100%;box-sizing:border-box;padding:10px 12px;border:2px solid #c9c9d8;border-radius:10px;font:inherit}
+#mdp input:focus{outline:none;border-color:#4a55c9}
+#mdp .err{color:#b3261e;font-size:.85rem;min-height:1.2em;margin:8px 0 0}
+#mdp .row{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+#mdp button{font:inherit;padding:8px 14px;border-radius:10px;border:2px solid #c9c9d8;background:#fff;cursor:pointer}
+#mdp button.ok{background:#4a55c9;border-color:#4a55c9;color:#fff}
 </style>
 </head>
 <body>
@@ -277,10 +289,10 @@ var PROJETS = [
  /* ---------- Sécurité et crise ---------- */
  {theme:"securite", v:"tchap", titre:"Kit de déploiement Tchap : salon d'urgence unique",
   desc:"Protocole, courriel de lancement, fiche réflexe, diaporama de pré-rentrée, planches A4 Charte de l'État et bandeaux Tchap.",
-  statut:"ok", statutTxt:"Prêt · 5 valeurs à compléter", formats:["Markdown","PPTX","PNG","SVG"], local:"deploiement-tchap-r2026/"},
+  statut:"ok", statutTxt:"Prêt · 5 valeurs à compléter", formats:["Markdown","PPTX","PNG","SVG"], local:"deploiement-tchap-r2026/", prive:"tchap"},
  {theme:"securite", v:"tempete", titre:"Kit PPMS tempête",
   desc:"Exercice complémentaire tempête et vents violents : note de service, diaporamas élèves, affiche A4, déroulé des séances.",
-  statut:"ok", statutTxt:"Validé · balises à renseigner", formats:["Markdown","PPTX","PNG"], local:"ppms-tempete-r2026/"},
+  statut:"ok", statutTxt:"Validé · balises à renseigner", formats:["Markdown","PPTX","PNG"], local:"ppms-tempete-r2026/", prive:"tempete"},
  {theme:"securite", v:"cyber", titre:"Continuité des services : PPMS Cyber",
   desc:"Application hors ligne pour garder PRONOTE et SIECLE utilisables en cas de panne ou de cyberattaque, avec un scénario sans courant.",
   statut:"wip", statutTxt:"Livré · accord de l'auteur initial à obtenir", formats:["HTML"], local:"ppms-cyber-r2026/continuite-services-ppms-cyber.html",
@@ -289,42 +301,42 @@ var PROJETS = [
  /* ---------- Climat et vie scolaire ---------- */
  {theme:"climat", v:"analyseur", titre:"Analyseur de sondages PRONOTE",
   desc:"Charge un export de sondage PRONOTE et en tire un bilan de l'établissement et les situations à examiner.",
-  statut:"ok", statutTxt:"Disponible", formats:["HTML"], local:"analyseur-sondage-pronote-r2026/analyseur_sondage_pronote.html"},
+  statut:"ok", statutTxt:"Disponible", formats:["HTML"], local:"analyseur-sondage-pronote-r2026/analyseur_sondage_pronote.html", prive:"analyseur"},
  {theme:"climat", v:"observatoire", titre:"Observatoire du climat scolaire",
   desc:"Tableau de bord pour suivre le climat scolaire de l'établissement.",
   statut:"ok", statutTxt:"Disponible", formats:["HTML"], local:"observatoire-climat-scolaire/index.html",
   online:"https://julientexier86.github.io/observatoire-climat-scolaire/"},
  {theme:"climat", v:"evars", titre:"Programmation EVARS et questionnaire VSS 2026-2027",
   desc:"Classes, binômes et calendrier des séances, avec les courriers associés.",
-  statut:"ok", statutTxt:"Programmation 2026-2027", formats:["DOCX","PDF"], local:"evars-vss-r2026/Programmation%20EVARS%20VSS%202026-2027.pdf"},
+  statut:"ok", statutTxt:"Programmation 2026-2027", formats:["DOCX","PDF"], local:"evars-vss-r2026/Programmation%20EVARS%20VSS%202026-2027.pdf", prive:"evars"},
  {theme:"climat", v:"autoeval", titre:"Autoévaluation 2026-2027",
   desc:"Rapport de diagnostic, questionnaires par domaine, infographies et dossiers A3.",
-  statut:"ok", statutTxt:"Version corrigée de référence", formats:["DOCX","PNG","A3"], local:"autoevaluation/"},
+  statut:"ok", statutTxt:"Version corrigée de référence", formats:["DOCX","PNG","A3"], local:"autoevaluation/", prive:"autoeval"},
 
  /* ---------- EDT et PRONOTE ---------- */
  {theme:"edt", v:"publipostage", titre:"Modèles publipostables PRONOTE et EDT",
   desc:"37 modèles .MDOC avec de vraies balises de fusion (absences, retenues, conseils de classe, sorties…), à importer via « Récupérer des modèles ».",
-  statut:"ok", statutTxt:"v3 · 37 modèles", formats:["MDOC","PDF"], local:"modeles-publipostage-edt/Catalogue_modeles_publipostables_PRONOTE_EDT.pdf"},
+  statut:"ok", statutTxt:"v3 · 37 modèles", formats:["MDOC","PDF"], local:"modeles-publipostage-edt/Catalogue_modeles_publipostables_PRONOTE_EDT.pdf", prive:"publipostage"},
  {theme:"edt", v:"coupons", titre:"Coupons Réunions Parents-Professeurs",
   desc:"Générateur de coupons et communication aux parents et élèves pour les RPP.",
-  statut:"ok", statutTxt:"Validé 5/5", formats:["HTML","Markdown"], local:"coupons-rpp-r2026/coupons_rpp_r2026.html"},
+  statut:"ok", statutTxt:"Validé 5/5", formats:["HTML","Markdown"], local:"coupons-rpp-r2026/coupons_rpp_r2026.html", prive:"coupons"},
  {theme:"edt", v:"livrets", titre:"Livrets de conseil de classe",
   desc:"Génère les livrets utilisés pendant les conseils de classe.",
-  statut:"ok", statutTxt:"Disponible", formats:["HTML"], local:"generateur-livrets-conseils/index.html"},
+  statut:"ok", statutTxt:"Disponible", formats:["HTML"], local:"generateur-livrets-conseils/index.html", prive:"livrets"},
  {theme:"edt", v:"grilles", titre:"Grilles de classe A3",
   desc:"Grille A3 de remarques et de gratifications par classe, à partir d'une liste d'élèves.",
-  statut:"wip", statutTxt:"Application validée · livret A3 en cours", formats:["HTML"], local:"grilles-classe-a3/index.html"},
+  statut:"wip", statutTxt:"Application validée · livret A3 en cours", formats:["HTML"], local:"grilles-classe-a3/index.html", prive:"grilles"},
 
  /* ---------- Élèves et accueil ---------- */
  {theme:"eleves", v:"livret6e", titre:"Livret d'accueil des futurs 6e",
   desc:"« Bienvenue en 6e » pour la rentrée 2027 : trame, calendrier, pages sur les adultes du collège, illustrations.",
-  statut:"wip", statutTxt:"Maquette en cours", formats:["PDF A5","Illustrations"], local:"livret-accueil-6e/"},
+  statut:"wip", statutTxt:"Maquette en cours", formats:["PDF A5","Illustrations"], local:"livret-accueil-6e/", prive:"livret6e"},
  {theme:"eleves", v:"bcdi", titre:"Tutoriel BCDI : manuels scolaires",
   desc:"Étiquettes et prêt nominatif par classe, en deux pages A4 pour le CDI.",
-  statut:"wip", statutTxt:"Validé 5/5 · essai à faire au CDI", formats:["PDF"], local:"bcdi-manuels/Tutoriel_BCDI_etiquettes_manuels.pdf"},
+  statut:"wip", statutTxt:"Validé 5/5 · essai à faire au CDI", formats:["PDF"], local:"bcdi-manuels/Tutoriel_BCDI_etiquettes_manuels.pdf", prive:"bcdi"},
  {theme:"eleves", v:"ambassadeurs", titre:"Badges ambassadeurs",
   desc:"Modèles de badges pour les élèves ambassadeurs et planche d'essai A4.",
-  statut:"proto", statutTxt:"Planche d'essai", formats:["PDF","ZIP"], local:"badges-ambassadeurs/Planche_essai_badges_ambassadeurs_A4.pdf"},
+  statut:"proto", statutTxt:"Planche d'essai", formats:["PDF","ZIP"], local:"badges-ambassadeurs/Planche_essai_badges_ambassadeurs_A4.pdf", prive:"ambassadeurs"},
 
  /* ---------- Communication et visuels ---------- */
  {theme:"com", v:"autocollants", titre:"Générateur d'autocollants Tchap",
@@ -339,13 +351,13 @@ var PROJETS = [
  /* ---------- Webradio ---------- */
  {theme:"radio", v:"radiolocal", titre:"Webradio : version locale",
   desc:"Application de préparation d'émissions utilisable hors ligne, pensée pour le poste du studio.",
-  statut:"wip", statutTxt:"Livrée · essai matériel à faire", formats:["HTML"], local:"webradio/index.html"},
+  statut:"wip", statutTxt:"Livrée · essai matériel à faire", formats:["HTML"], local:"webradio/index.html", prive:"radiolocal"},
  {theme:"radio", v:"radioforge", titre:"Webradio : version Forge",
   desc:"Même interface, prête à être publiée sur la Forge des communs numériques éducatifs.",
-  statut:"proto", statutTxt:"Version Forge", formats:["HTML"], local:"webradio-forge/index.html"},
+  statut:"proto", statutTxt:"Version Forge", formats:["HTML"], local:"webradio-forge/index.html", prive:"radioforge"},
  {theme:"radio", v:"radioservice", titre:"Webradio : version avec service",
   desc:"Comptes enseignants, synchronisation, historique des versions. Aucun nom d'élève ni voix enregistrée dans le service.",
-  statut:"proto", statutTxt:"Phase 1 · hébergement à décider", formats:["PHP","SQL"], local:"webradio-service/"},
+  statut:"proto", statutTxt:"Phase 1 · hébergement à décider", formats:["PHP","SQL"], local:"webradio-service/", prive:"radioservice"},
 
  /* ---------- PERDIR et veille ---------- */
  {theme:"perdir", v:"simulateur", titre:"Simulateur PERDIR : salaire et reclassement",
@@ -653,6 +665,7 @@ function carte(p,i,montreTheme){
   }
   if(!p.online){
     if(!p.local) liens='<span class="btn off">'+(EN_LIGNE?'Bientôt en ligne':'Lien à renseigner')+'</span>';
+    else if(EN_LIGNE && p.prive) liens='<button type="button" class="btn lock" data-prive="'+esc(p.prive)+'">🔒 Ouvrir (mot de passe)</button>';
     else if(EN_LIGNE) liens='<span class="btn off">Disponible sur mon ordinateur</span>';
   }
   return '<article class="card" data-v="'+esc(p.v||'')+'" style="--c:'+t.c+';--i:'+i+'">'+
@@ -697,6 +710,51 @@ qEl.addEventListener('input',function(){dessineOnglets(); dessinePanneau()});
 window.addEventListener('hashchange',function(){var h=location.hash.slice(1); if(T(h)&&h!==courant) choisir(h,false)});
 PROJETS.forEach(function(p){ if(!VIGN[p.v]) console.warn('Vignette manquante pour : '+p.titre); if(!T(p.theme)) console.warn('Thème inconnu pour : '+p.titre); });
 choisir(courant,false);
+</script>
+<dialog id="mdp" aria-labelledby="mdpT"><form method="dialog" id="mdpF"><h3 id="mdpT">🔒 Projet protégé</h3>
+<p>Saisis le mot de passe pour ouvrir ce projet. Le déchiffrement se fait dans ton navigateur.</p>
+<input type="password" id="mdpI" autocomplete="current-password" aria-label="Mot de passe" required>
+<div class="err" id="mdpE" role="alert"></div>
+<div class="row"><button type="button" id="mdpX">Annuler</button><button type="submit" class="ok" id="mdpOK">Ouvrir</button></div></form></dialog>
+<script>
+/* ---- Projets protégés : AES-256-GCM, clé enveloppée par PBKDF2 (voir chiffrer.py) ---- */
+(function(){
+var K=null, cible=null, dlg=document.getElementById('mdp');
+if(!dlg||!window.crypto||!crypto.subtle) return;
+var I=document.getElementById('mdpI'),E=document.getElementById('mdpE'),OK=document.getElementById('mdpOK');
+function d64(b){var s=atob(b),u=new Uint8Array(s.length);for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}
+async function deverrouille(mdp){
+  var kr=await (await fetch('priv/keyring.json',{cache:'no-store'})).json();
+  var base=await crypto.subtle.importKey('raw',new TextEncoder().encode(mdp),'PBKDF2',false,['deriveKey']);
+  var w=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:d64(kr.salt),iterations:kr.iter},base,{name:'AES-GCM',length:256},false,['decrypt']);
+  var raw=await crypto.subtle.decrypt({name:'AES-GCM',iv:d64(kr.iv),additionalData:new TextEncoder().encode('keyring-v1')},w,d64(kr.ct));
+  K=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
+}
+async function ouvre(id,fen){
+  var r=await fetch('priv/'+id+'.bin'); if(!r.ok) throw new Error('fichier introuvable');
+  var b=new Uint8Array(await r.arrayBuffer());
+  var cl=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12),additionalData:new TextEncoder().encode(id)},K,b.slice(12)));
+  var n=new DataView(cl.buffer).getUint32(0), meta=JSON.parse(new TextDecoder().decode(cl.slice(4,4+n)));
+  var blob=new Blob([cl.slice(4+n)],{type:meta.mime}), url=URL.createObjectURL(blob);
+  if(/^(text\/html|application\/pdf)/.test(meta.mime)&&fen){ fen.location.href=url; }
+  else { if(fen) fen.close(); var a=document.createElement('a'); a.href=url; a.download=meta.name; document.body.appendChild(a); a.click(); a.remove(); }
+  setTimeout(function(){URL.revokeObjectURL(url)},120000);
+}
+document.addEventListener('click',function(e){
+  var b=e.target.closest&&e.target.closest('[data-prive]'); if(!b) return;
+  cible=b.getAttribute('data-prive');
+  if(K){ var f=window.open('about:blank','_blank'); ouvre(cible,f).catch(function(){ if(f)f.close(); K=null; E.textContent=''; dlg.showModal(); }); return; }
+  I.value=''; E.textContent=''; dlg.showModal(); I.focus();
+});
+document.getElementById('mdpX').onclick=function(){dlg.close()};
+document.getElementById('mdpF').addEventListener('submit',function(ev){
+  ev.preventDefault();
+  var fen=window.open('about:blank','_blank'); OK.disabled=true; E.textContent='Vérification…';
+  deverrouille(I.value).then(function(){ return ouvre(cible,fen) }).then(function(){ dlg.close(); I.value='' })
+  .catch(function(err){ if(fen)fen.close(); K=null; E.textContent=(err&&err.name==='OperationError')?'Mot de passe incorrect.':'Erreur : '+(err&&err.message||err); })
+  .then(function(){OK.disabled=false});
+});
+})();
 </script>
 </body>
 </html>
