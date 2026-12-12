@@ -238,11 +238,11 @@ noscript p{padding:40px; text-align:center}
 #mdp button{font:inherit;padding:8px 14px;border-radius:10px;border:2px solid #c9c9d8;background:#fff;cursor:pointer}
 #mdp button.ok{background:#4a55c9;border-color:#4a55c9;color:#fff}
 </style>
-</head>
+<style media="screen">*{box-sizing:border-box}button,a,input,select{touch-action:manipulation}button:focus-visible,a:focus-visible{outline:3px solid #ee713a;outline-offset:3px}h1{letter-spacing:-.045em}button,.card,.stage svg{transition:transform .28s,box-shadow .25s,background-color .2s}button:active{transform:scale(.97)}.ed{font:bold 12px ui-monospace,monospace;text-transform:uppercase;letter-spacing:.13em;display:flex;align-items:center;gap:12px;margin:12px 0}.ed:before{content:"";width:34px;height:20px;background:repeating-linear-gradient(110deg,currentColor 0 4px,transparent 4px 7px)}@keyframes pulse26{to{transform:scaleY(.21)}}@keyframes enter26{from{opacity:0;transform:translateY(12px)}}.card,#view{animation:enter26 .35s both}@media(max-width:700px){.grid,.studio{grid-template-columns:minmax(0,1fr)!important}.card,main,aside,input,select{min-width:0;max-width:100%}.row,.top,.actions{flex-wrap:wrap}h1{overflow-wrap:anywhere}}@keyframes tri26{50%{transform:translateY(-13px)}}.hero .ed{justify-content:center}.hero h1{font-size:clamp(44px,7vw,100px)}.card[data-v=atelier]:hover .vignette svg{transform:rotateY(180deg)}.card[data-v=autocollants]:hover .vignette svg{transform:rotate(-8deg) translateY(-8px)}.card[data-v=livrets]:hover .vignette svg,.card[data-v=livret6e]:hover .vignette svg{transform:perspective(400px) rotateY(28deg)}.card[data-v=autoeval]:hover .vignette svg{transform:scale(1.16)}.vignette svg{transition:transform .65s}.grid .card{min-width:0}.grid .card .actions{flex-wrap:wrap}body{background:#e5e9ff}.hero h1{font-weight:950;letter-spacing:-.08em}.grid .card{border:2px solid #161541;border-radius:22px;box-shadow:4px 5px #161541}.grid .card:hover{transform:rotate(-1.5deg) translateY(-6px)}.card:before{display:none}.grid .vignette{background:color-mix(in srgb,var(--c) 13%,white)}@media(min-width:1100px){.grid .card:first-child{grid-column:span 2}.grid .card:first-child h3{font-size:2rem}}@media(prefers-reduced-motion:reduce){*,*::after,*::before{transition:none!important;animation:none!important;scroll-behavior:auto!important}}</style></head>
 <body>
 <div class="wrap">
-  <header class="hero">
-    <h1>Mes projets.<br><span class="grad">Tout au même endroit.</span></h1>
+  <header class="hero"><div class="ed">Jean Jaurès · Gençay / Collection 2026</div>
+    <h1>La fabrique<span class="grad"> / 26</span></h1>
     <p>Les outils, kits et documents construits pour le Collège Jean Jaurès de Gençay, rangés par thème.</p>
     <div class="search">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
@@ -258,7 +258,7 @@ noscript p{padding:40px; text-align:center}
 
 <div class="wrap"><footer>
   <span>Collège Jean Jaurès · Gençay · Académie de Poitiers</span>
-  <span>Page autonome : aucun serveur, aucun suivi. Astuce : passe la souris sur les vignettes. Dernière mise à jour : 7 décembre 2026.</span>
+  <span>Page autonome : aucun serveur, aucun suivi. Astuce : passe la souris sur les vignettes. Dernière mise à jour : 12 décembre 2026.</span>
 </footer></div>
 
 <script>
@@ -321,7 +321,7 @@ var PROJETS = [
   desc:"Générateur de coupons et communication aux parents et élèves pour les RPP.",
   statut:"ok", statutTxt:"Validé 5/5", formats:["HTML","Markdown"], local:"coupons-rpp-r2026/coupons_rpp_r2026.html", online:"projets/coupons/"},
  {theme:"edt", v:"livrets", titre:"Livrets de conseil de classe",
-  desc:"Génère les livrets utilisés pendant les conseils de classe.",
+  desc:"Édition Cahiers · Préparez les livrets A3 des conseils de classe à partir d’un export PRONOTE.",
   statut:"ok", statutTxt:"Disponible", formats:["HTML"], local:"generateur-livrets-conseils/index.html", online:"projets/livrets/"},
  {theme:"edt", v:"grilles", titre:"Grilles de classe A3",
   desc:"Grille A3 de remarques et de gratifications par classe, à partir d'une liste d'élèves.",
@@ -344,7 +344,7 @@ var PROJETS = [
   statut:"ok", statutTxt:"En ligne", formats:["HTML","PNG","SVG"], local:"generateur-autocollants/generateur_autocollants_tchap.html",
   online:"https://julientexier86.github.io/generateur-autocollants-tchap/"},
  {theme:"com", v:"atelier", titre:"Atelier badges",
-  desc:"Éditeur de badges 25, 32 et 58 mm, planches A4 et catalogue de plus de 220 modèles.",
+  desc:"Édition Presse · Créez vos badges de 25, 32 et 58 mm à partir de 229 modèles et imprimez vos planches A4.",
   statut:"ok", statutTxt:"En ligne · essai physique à faire", formats:["HTML","PDF"], local:"generateur-badges/index.html",
   online:"https://julientexier86.github.io/generateur-autocollants-tchap/badges/"},
 
