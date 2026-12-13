@@ -237,7 +237,8 @@ noscript p{padding:40px; text-align:center}
 #mdp .row{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
 #mdp button{font:inherit;padding:8px 14px;border-radius:10px;border:2px solid #c9c9d8;background:#fff;cursor:pointer}
 #mdp button.ok{background:#4a55c9;border-color:#4a55c9;color:#fff}
-</style>
+.card[data-v="refonte"]:hover .branches .t{fill:var(--c)}
+.card[data-v="spip"]:hover .vg{transform:scale(1.05);transition:transform .2s}@media(prefers-reduced-motion:reduce){.card[data-v="spip"]:hover .vg{transform:none;transition:none}}</style>
 <style media="screen">*{box-sizing:border-box}button,a,input,select{touch-action:manipulation}button:focus-visible,a:focus-visible{outline:3px solid #ee713a;outline-offset:3px}h1{letter-spacing:-.045em}button,.card,.stage svg{transition:transform .28s,box-shadow .25s,background-color .2s}button:active{transform:scale(.97)}.ed{font:bold 12px ui-monospace,monospace;text-transform:uppercase;letter-spacing:.13em;display:flex;align-items:center;gap:12px;margin:12px 0}.ed:before{content:"";width:34px;height:20px;background:repeating-linear-gradient(110deg,currentColor 0 4px,transparent 4px 7px)}@keyframes pulse26{to{transform:scaleY(.21)}}@keyframes enter26{from{opacity:0;transform:translateY(12px)}}.card,#view{animation:enter26 .35s both}@media(max-width:700px){.grid,.studio{grid-template-columns:minmax(0,1fr)!important}.card,main,aside,input,select{min-width:0;max-width:100%}.row,.top,.actions{flex-wrap:wrap}h1{overflow-wrap:anywhere}}@keyframes tri26{50%{transform:translateY(-13px)}}.hero .ed{justify-content:center}.hero h1{font-size:clamp(44px,7vw,100px)}.card[data-v=atelier]:hover .vignette svg{transform:rotateY(180deg)}.card[data-v=autocollants]:hover .vignette svg{transform:rotate(-8deg) translateY(-8px)}.card[data-v=livrets]:hover .vignette svg,.card[data-v=livret6e]:hover .vignette svg{transform:perspective(400px) rotateY(28deg)}.card[data-v=autoeval]:hover .vignette svg{transform:scale(1.16)}.vignette svg{transition:transform .65s}.grid .card{min-width:0}.grid .card .actions{flex-wrap:wrap}body{background:#e5e9ff}.hero h1{font-weight:950;letter-spacing:-.08em}.grid .card{border:2px solid #161541;border-radius:22px;box-shadow:4px 5px #161541}.grid .card:hover{transform:rotate(-1.5deg) translateY(-6px)}.card:before{display:none}.grid .vignette{background:color-mix(in srgb,var(--c) 13%,white)}@media(min-width:1100px){.grid .card:first-child{grid-column:span 2}.grid .card:first-child h3{font-size:2rem}}@media(prefers-reduced-motion:reduce){*,*::after,*::before{transition:none!important;animation:none!important;scroll-behavior:auto!important}}</style></head>
 <body>
 <div class="wrap">
@@ -343,6 +344,12 @@ var PROJETS = [
   desc:"Plus de 460 icônes et illustrations, recherche par mot-clé, deux chartes. Page autonome, sans installation.",
   statut:"ok", statutTxt:"En ligne", formats:["HTML","PNG","SVG"], local:"generateur-autocollants/generateur_autocollants_tchap.html",
   online:"https://julientexier86.github.io/generateur-autocollants-tchap/"},
+ {theme:"com", v:"refonte", titre:"Refonte du site du collège",
+  desc:"Consultez le site du collège. Le dossier local rassemble les plans, l’organigramme, les illustrations et le tableau de suivi des articles.",
+  statut:"ok", statutTxt:"Site en ligne · sources locales", formats:["PDF","SVG","JPG","XLSX"], local:"refonte-du-site/", online:"https://etab.ac-poitiers.fr/coll-gencay/"},
+ {theme:"com", v:"spip", titre:"Atelier SPIP",
+  desc:"Préparer un article du collège avec six modèles et un aperçu mobile. La galerie compte 200 illustrations en local et 146 en ligne.",
+  statut:"ok", statutTxt:"En ligne · GitHub et La Forge", formats:["HTML","JPG"], local:"atelier-spip/index.html", online:"https://texierjulien.forge.apps.education.fr/atelier-spip/"},
  {theme:"com", v:"atelier", titre:"Atelier badges",
   desc:"Édition Presse · Créez vos badges de 25, 32 et 58 mm à partir de 229 modèles et imprimez vos planches A4.",
   statut:"ok", statutTxt:"En ligne · essai physique à faire", formats:["HTML","PDF"], local:"generateur-badges/index.html",
@@ -534,6 +541,8 @@ var VIGN = {
    '<g data-hv data-cx="110" '+A('k-wobble',2.6,.5)+'><polygon points="'+star(110,56,24,10)+'" class="f" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></g>'+
    '<g data-hv data-cx="162" '+A('k-wobble',2.6,1)+'><path d="M162 80 C136 62 144 40 162 50 C180 40 188 62 162 80Z" fill="#ff6b9d" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></g>'),
 
+ refonte: V('<rect x="38" y="12" width="144" height="86" rx="8" class="w" stroke="var(--c)" stroke-width="3"/><path class="s" d="M38 30H182M49 21h2m7 0h2m7 0h2M110 52v9M66 70v-9h88v9M110 61v9"/><rect class="f" x="85" y="37" width="50" height="15" rx="4"/><g class="branches"><rect class="t" x="49" y="70" width="34" height="18" rx="4"/><rect class="t" x="93" y="70" width="34" height="18" rx="4"/><rect class="t" x="137" y="70" width="34" height="18" rx="4"/></g><g '+A('k-float',2.8,0)+'><path d="M145 73l20 9-9 2-3 9Z" fill="#ffd43b" stroke="#1b1b2f" stroke-width="2" stroke-linejoin="round"/></g>'),
+ spip: V('<g stroke="currentColor" stroke-width="3" stroke-linejoin="round"><rect x="46" y="12" width="128" height="84" rx="8" fill="white"/><path d="M46 30H174M59 21h5m5 0h5M60 46h42M60 58h33M60 70h38M60 82h31"/><rect x="115" y="42" width="46" height="40" rx="3" class="f"/><path fill="white" d="M116 80l16-20 8 9 8-11 13 22Z"/><g '+A('k-float',2.4,0)+'><path fill="#ffe48a" d="M92 75l7-21 38-37 12 12-38 38Z"/><path d="M99 54l12 13"/></g></g>'),
  atelier: (function(){
    var C=[[48,13,0,'25'],[108,18,.9,'32'],[172,27,1.8,'58']], s='';
    C.forEach(function(c){
@@ -801,3 +810,4 @@ document.getElementById('mdpF').addEventListener('submit',function(ev){
 </script>
 </body>
 </html>
+
