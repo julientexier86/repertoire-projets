@@ -206,6 +206,7 @@ noscript p{padding:40px; text-align:center}
 /* ---------- Réactions au pointeur ---------- */
 .vignette{cursor:default}
 .vignette.on [data-hv]{animation:none!important; transition:transform .22s ease-out, offset-distance .22s ease-out}
+.vignette:hover .accent-motion{animation-duration:1.2s!important}
 .vignette:hover .bell{animation-duration:.42s!important}
 .vignette:hover .pdot{animation-duration:.5s!important}
 .vignette:hover .bolt{animation-duration:.8s!important}
@@ -259,7 +260,7 @@ noscript p{padding:40px; text-align:center}
 
 <div class="wrap"><footer>
   <span>Collège Jean Jaurès · Gençay · Académie de Poitiers</span>
-  <span>Page autonome : aucun serveur, aucun suivi. Astuce : passe la souris sur les vignettes. Dernière mise à jour : 12 décembre 2026.</span>
+  <span>Page autonome : aucun serveur, aucun suivi. Astuce : passe la souris sur les vignettes. Dernière mise à jour : 13 décembre 2026.</span>
 </footer></div>
 
 <script>
@@ -269,37 +270,47 @@ noscript p{padding:40px; text-align:center}
    2. « local » = chemin relatif depuis le dossier 02_LIVRABLES (voir BASE_LOCAL).
       « online » = adresse complète d'une version en ligne (bouton principal si présent).
    3. « statut » : ok (vert), wip (ambre), proto (bleu), todo (gris).
-   4. Pour publier la page en ligne, laisser BASE_LOCAL vide et ne garder que « online ».
+   4. Publier la copie identique dans github_pages. Les chemins locaux sont masqués en ligne.
    ===================================================================== */
-var BASE_LOCAL = "../";
+var COPIE_WEB = /\/github_pages\/(?:index\.html)?$/.test(location.pathname);
+var BASE_LOCAL = COPIE_WEB ? "../../" : "../";
 /* Page ouverte depuis GitHub (http/https) : les liens vers les dossiers de l'ordinateur sont masqués. */
 var EN_LIGNE = /^https?:$/.test(location.protocol);
 
 var THEMES = [
   {id:"tous",     nom:"Tous",                    c:"#5b3df5", tint:"#f0ecff", titre:"Tous les projets", desc:"Vue d'ensemble de tout ce qui a été construit. Choisir un thème pour resserrer la liste."},
-  {id:"securite", nom:"Sécurité",       c:"#c2410c", tint:"#fff0e8", titre:"Sécurité et situations de crise", desc:"Alerter vite, s'entraîner, garder le service quand le numérique tombe : salon Tchap d'urgence, PPMS tempête, PPMS cyber."},
-  {id:"climat",   nom:"Climat scolaire",  c:"#0f766e", tint:"#e4f6f3", titre:"Climat scolaire et vie scolaire", desc:"Écouter, mesurer, programmer : sondages PRONOTE, observatoire, EVARS et autoévaluation de l'établissement."},
-  {id:"edt",      nom:"EDT et PRONOTE",          c:"#1d4ed8", tint:"#e8efff", titre:"Emploi du temps, PRONOTE et EDT", desc:"Moins de saisie, plus de fusion : modèles publipostables, coupons, livrets de conseil de classe et grilles A3."},
-  {id:"eleves",   nom:"Élèves et accueil",c:"#15803d", tint:"#e6f6ea", titre:"Élèves, accueil et CDI", desc:"Accueillir les futurs 6e, organiser le prêt de manuels, valoriser les élèves ambassadeurs."},
-  {id:"com",      nom:"Communication",c:"#b4236b", tint:"#ffeaf4", titre:"Communication et visuels", desc:"Autocollants, badges et planches : une identité légère, drôle et institutionnelle quand il le faut."},
-  {id:"radio",    nom:"Webradio",                c:"#6d28d9", tint:"#f1eaff", titre:"Webradio du collège", desc:"Une application de préparation d'émissions, déclinée en version locale, Forge et avec service."},
-  {id:"perdir",   nom:"PERDIR et veille",        c:"#b45309", tint:"#fff3dc", titre:"PERDIR et veille", desc:"Préparer le concours et garder un œil sur les outils libres des autres équipes."}
+  {id:"securite", nom:"Sécurité",       c:"#c2410c", tint:"#fff0e8", titre:"Sécurité et situations de crise", desc:"Préparer les exercices PPMS, donner l’alerte sur Tchap, assurer la continuité des services et protéger les noms dans les documents."},
+  {id:"climat",   nom:"Climat scolaire",  c:"#0f766e", tint:"#e4f6f3", titre:"Climat scolaire et vie scolaire", desc:"Suivre les décisions de la cellule de veille, organiser la vie scolaire et analyser les enquêtes de l’établissement."},
+  {id:"edt",      nom:"EDT et PRONOTE",          c:"#1d4ed8", tint:"#e8efff", titre:"Emploi du temps, PRONOTE et EDT", desc:"Constituer les classes, répartir les services, préparer les emplois du temps et éditer les documents issus de PRONOTE."},
+  {id:"eleves",   nom:"Élèves et accueil",c:"#15803d", tint:"#e6f6ea", titre:"Accueil et parcours des élèves", desc:"De l’accueil en 6e au brevet, retrouver les supports du CDI, les outils de classe, les évaluations nationales et le forum de l’orientation."},
+  {id:"com",      nom:"Communication",c:"#b4236b", tint:"#ffeaf4", titre:"Communication et visuels", desc:"Préparer les articles du collège, mettre en page les documents et créer des badges, des autocollants ou des fonds d’écran."},
+  {id:"radio",    nom:"Webradio",                c:"#6d28d9", tint:"#f1eaff", titre:"Webradio du collège", desc:"Choisir une version du studio, préparer une émission et vérifier le matériel sur Fedora."},
+  {id:"perdir",   nom:"PERDIR et veille",        c:"#b45309", tint:"#fff3dc", titre:"PERDIR et veille", desc:"Explorer les affectations, comparer les académies et découvrir les outils d’autres équipes de direction."}
 ];
 
 var PROJETS = [
  /* ---------- Sécurité et crise ---------- */
+ {theme:"securite", v:"masque", titre:"Masque", 
+  desc:"Retirer les noms avant de soumettre un document à une IA, puis les rétablir dans la réponse. Le traitement se fait dans le navigateur.", 
+  statut:"ok", statutTxt:"Projet public", formats:["HTML"], online:"https://github.com/julientexier86/masque"},
  {theme:"securite", v:"tchap", titre:"Kit de déploiement Tchap : salon d'urgence unique",
   desc:"Protocole, courriel de lancement, fiche réflexe, diaporama de pré-rentrée, planches A4 Charte de l'État et bandeaux Tchap.",
   statut:"ok", statutTxt:"Prêt · 5 valeurs à compléter", formats:["Markdown","PPTX","PNG","SVG"], local:"deploiement-tchap-r2026/", prive:"tchap"},
  {theme:"securite", v:"tempete", titre:"Kit PPMS tempête",
   desc:"Exercice complémentaire tempête et vents violents : note de service, diaporamas élèves, affiche A4, déroulé des séances.",
-  statut:"ok", statutTxt:"Validé · balises à renseigner", formats:["Markdown","PPTX","PNG"], local:"ppms-tempete-r2026/", prive:"tempete"},
+  statut:"ok", statutTxt:"Validé · balises à renseigner", formats:["Markdown","PPTX","PNG","SVG"], local:"ppms-tempete-r2026/", prive:"tempete"},
  {theme:"securite", v:"cyber", titre:"Continuité des services : PPMS Cyber",
   desc:"Application hors ligne pour garder PRONOTE et SIECLE utilisables en cas de panne ou de cyberattaque, avec un scénario sans courant.",
   statut:"wip", statutTxt:"Livré · accord de l'auteur initial à obtenir", formats:["HTML"], local:"ppms-cyber-r2026/continuite-services-ppms-cyber.html",
   note:"Adaptée de l'application de Mehdi EL HERECH."},
 
  /* ---------- Climat et vie scolaire ---------- */
+ {theme:"climat", v:"vigie", titre:"VIGIE · Cellule de veille", 
+  desc:"Préparer la séance dans Grist, consigner les décisions et suivre les actions. Le lien donne accès au modèle public.", 
+  statut:"ok", statutTxt:"Modèle public", formats:["Grist"], online:"https://github.com/julientexier86/cellule-de-veille-grist"},
+ {theme:"climat", v:"aedgrist", titre:"Planning AED dans Grist", 
+  desc:"Consulter le planning de la vie scolaire dans Grist avec le module destiné aux assistants d’éducation.", 
+  statut:"ok", statutTxt:"Module v2", formats:["Grist"], online:"https://github.com/julientexier86/vie-scolaire-grist-widget"},
  {theme:"climat", v:"analyseur", titre:"Analyseur de sondages PRONOTE",
   desc:"Charge un export de sondage PRONOTE et en tire un bilan de l'établissement et les situations à examiner.",
   statut:"ok", statutTxt:"Disponible", formats:["HTML"], local:"analyseur-sondage-pronote-r2026/analyseur_sondage_pronote.html", online:"projets/analyseur/"},
@@ -315,6 +326,21 @@ var PROJETS = [
   statut:"ok", statutTxt:"Version corrigée de référence", formats:["DOCX","PNG","A3"], local:"autoevaluation/", prive:"autoeval"},
 
  /* ---------- EDT et PRONOTE ---------- */
+ {theme:"edt", v:"aedt", titre:"Emplois du temps AED", 
+  desc:"Construire les emplois du temps des assistants d’éducation et assurer le suivi des personnels de vie scolaire.", 
+  statut:"ok", statutTxt:"Projet public", formats:["HTML"], online:"https://github.com/julientexier86/edt-aed"},
+ {theme:"edt", v:"servaed", titre:"Serveur vie scolaire", 
+  desc:"Gérer les emplois du temps et la répartition des AED depuis deux espaces distincts, l’un pour les CPE et l’autre pour les assistants d’éducation.", 
+  statut:"ok", statutTxt:"Projet public", formats:["Node.js"], online:"https://github.com/julientexier86/serveur-vie-scolaire"},
+ {theme:"edt", v:"trm", titre:"Vers un TRM", 
+  desc:"Préparer le tableau de répartition des moyens à partir de la dotation horaire globale (DHG), de la structure pédagogique et des services.", 
+  statut:"ok", statutTxt:"Projet public", formats:["Web"], online:"https://github.com/julientexier86/vers-un-trm"},
+ {theme:"edt", v:"classes", titre:"Constitution des classes à Gençay", 
+  desc:"Répartir les élèves entre les classes en équipe et comparer les groupes constitués.", 
+  statut:"ok", statutTxt:"Projet public", formats:["Web"], online:"https://github.com/julientexier86/confection-des-classes-gencay"},
+ {theme:"edt", v:"portail", titre:"Portail multi-établissements", 
+  desc:"Coordonner la composition des classes dans plusieurs établissements depuis un portail commun.", 
+  statut:"ok", statutTxt:"Projet public", formats:["Web"], online:"https://github.com/julientexier86/portail-classes-multi-etablissements"},
  {theme:"edt", v:"publipostage", titre:"Modèles publipostables PRONOTE et EDT",
   desc:"37 modèles .MDOC avec de vraies balises de fusion (absences, retenues, conseils de classe, sorties…), à importer via « Récupérer des modèles ».",
   statut:"ok", statutTxt:"v3 · 37 modèles", formats:["MDOC","PDF"], local:"modeles-publipostage-edt/Catalogue_modeles_publipostables_PRONOTE_EDT.pdf", prive:"publipostage"},
@@ -329,9 +355,30 @@ var PROJETS = [
   statut:"wip", statutTxt:"Application validée · livret A3 en cours", formats:["HTML"], local:"grilles-classe-a3/index.html", online:"projets/grilles/"},
 
  /* ---------- Élèves et accueil ---------- */
+ {theme:"eleves", v:"dnb", titre:"Orga Exam Gençay", 
+  desc:"Préparer le DNB blanc et le brevet officiel, répartir les candidats dans les salles et organiser les aménagements.", 
+  statut:"ok", statutTxt:"Projet public", formats:["Web"], online:"https://github.com/julientexier86/orga-dnb-gencay"},
+ {theme:"eleves", v:"forum", titre:"Forum de l’orientation", 
+  desc:"Recueillir les vœux des élèves, les répartir sur les créneaux disponibles et générer les plannings du forum des métiers.", 
+  statut:"ok", statutTxt:"Projet public", formats:["Streamlit"], online:"https://github.com/julientexier86/Forum-de-l-orientation-orga-"},
+ {theme:"eleves", v:"cohorte", titre:"EvalNat · Suivi de cohorte", 
+  desc:"Comparer les résultats des évaluations nationales de la 6e à la 4e et visualiser les trajectoires des élèves.", 
+  statut:"ok", statutTxt:"Projet public", formats:["Web"], online:"https://github.com/julientexier86/Cohorte6-5-4Sankey"},
+ {theme:"eleves", v:"pubnat", titre:"Publipostage EvalNat", 
+  desc:"Découper les comptes rendus PDF des évaluations nationales par élève et par discipline pour préparer les envois aux familles.", 
+  statut:"ok", statutTxt:"Projet public", formats:["PDF"], online:"https://github.com/julientexier86/PublipostageEvalNat"},
+ {theme:"eleves", v:"pubweb", titre:"Publipostage EvalNat Web", 
+  desc:"Préparer les envois des évaluations nationales aux familles depuis une interface web hébergée sur un serveur Python.", 
+  statut:"ok", statutTxt:"Projet public", formats:["Web", "Python"], online:"https://github.com/julientexier86/PublipostageEvalNat-web"},
+ {theme:"eleves", v:"eps", titre:"Groupes EPS", 
+  desc:"Composer des groupes en éducation physique et sportive selon les niveaux, les performances et les binômes.", 
+  statut:"ok", statutTxt:"Projet public", formats:["HTML"], online:"https://github.com/julientexier86/outil-eps"},
+ {theme:"eleves", v:"sine", titre:"Sine qua non en ligne", 
+  desc:"Tracer des courbes en classe depuis le navigateur, sur ordinateur ou tablette.", 
+  statut:"ok", statutTxt:"Projet public", formats:["Web"], online:"https://github.com/julientexier86/sine-qua-non-en-ligne"},
  {theme:"eleves", v:"livret6e", titre:"Livret d'accueil des futurs 6e",
-  desc:"« Bienvenue en 6e » pour la rentrée 2027 : trame, calendrier, pages sur les adultes du collège, illustrations.",
-  statut:"wip", statutTxt:"Maquette en cours", formats:["PDF A5","Illustrations"], local:"livret-accueil-6e/", prive:"livret6e"},
+  desc:"« Bienvenue en 6e » pour la rentrée 2027 : trame, calendrier, fiches de rédaction pour les élèves et couverture A5.",
+  statut:"wip", statutTxt:"Maquette en cours", formats:["DOCX","PDF","PNG"], local:"livret-accueil-6e/", prive:"livret6e"},
  {theme:"eleves", v:"bcdi", titre:"Tutoriel BCDI : manuels scolaires",
   desc:"Étiquettes et prêt nominatif par classe, en deux pages A4 pour le CDI.",
   statut:"wip", statutTxt:"Validé 5/5 · essai à faire au CDI", formats:["PDF"], local:"bcdi-manuels/Tutoriel_BCDI_etiquettes_manuels.pdf", prive:"bcdi"},
@@ -340,8 +387,14 @@ var PROJETS = [
   statut:"proto", statutTxt:"Planche d'essai", formats:["PDF","ZIP"], local:"badges-ambassadeurs/Planche_essai_badges_ambassadeurs_A4.pdf", prive:"ambassadeurs"},
 
  /* ---------- Communication et visuels ---------- */
+ {theme:"com", v:"fonds", titre:"Fonds d’écran du collège de Gençay", 
+  desc:"Retrouver les collections Graphite et Lumière, chacune déclinée pour Mac et iPhone.", 
+  statut:"ok", statutTxt:"4 images · Archive locale", formats:["PNG", "ZIP"], local:"../Fonds-ecran-College-de-Gencay-Studio.zip"},
+ {theme:"com", v:"charte", titre:"Générateur de documents · Charte de l’État", 
+  desc:"Mettre en page des documents selon la charte graphique des services déconcentrés de l’Éducation nationale.", 
+  statut:"ok", statutTxt:"Projet public", formats:["HTML"], online:"https://github.com/julientexier86/charte-graphique-etat-men"},
  {theme:"com", v:"autocollants", titre:"Générateur d'autocollants Tchap",
-  desc:"Plus de 460 icônes et illustrations, recherche par mot-clé, deux chartes. Page autonome, sans installation.",
+  desc:"485 icônes et illustrations, recherche par mot-clé, deux chartes. Page autonome, sans installation.",
   statut:"ok", statutTxt:"En ligne", formats:["HTML","PNG","SVG"], local:"generateur-autocollants/generateur_autocollants_tchap.html",
   online:"https://julientexier86.github.io/generateur-autocollants-tchap/"},
  {theme:"com", v:"refonte", titre:"Refonte du site du collège",
@@ -349,13 +402,16 @@ var PROJETS = [
   statut:"ok", statutTxt:"Site en ligne · sources locales", formats:["PDF","SVG","JPG","XLSX"], local:"refonte-du-site/", online:"https://etab.ac-poitiers.fr/coll-gencay/"},
  {theme:"com", v:"spip", titre:"Atelier SPIP",
   desc:"Préparer un article du collège avec six modèles et un aperçu mobile. Choisir parmi 254 illustrations, dont les exercices PPMS et incendie, les saisons, les fêtes et la CHAM.",
-  statut:"ok", statutTxt:"En ligne · GitHub Pages", formats:["HTML","JPG"], local:"atelier-spip/index.html", online:"https://julientexier86.github.io/atelier-spip/?v=fcc119b"},
+  statut:"ok", statutTxt:"En ligne · GitHub Pages", formats:["HTML","JPG","ZIP"], local:"atelier-spip/index.html", online:"https://julientexier86.github.io/atelier-spip/?v=fcc119b"},
  {theme:"com", v:"atelier", titre:"Atelier badges",
   desc:"Édition Presse · Créez vos badges de 25, 32 et 58 mm à partir de 229 modèles et imprimez vos planches A4.",
   statut:"ok", statutTxt:"En ligne · essai physique à faire", formats:["HTML","PDF"], local:"generateur-badges/index.html",
   online:"https://julientexier86.github.io/generateur-autocollants-tchap/badges/"},
 
  /* ---------- Webradio ---------- */
+ {theme:"radio", v:"fedora", titre:"Webradio sur Fedora", 
+  desc:"Lancer le studio avec Python et vérifier le mixage stéréo transmis par la RØDECaster Pro en USB.", 
+  statut:"wip", statutTxt:"Essai USB à faire", formats:["Markdown", "Python"], local:"webradio-fedora/"},
  {theme:"radio", v:"radiolocal", titre:"Webradio : version locale",
   desc:"Application de préparation d'émissions utilisable hors ligne, pensée pour le poste du studio.",
   statut:"wip", statutTxt:"Livrée · essai matériel à faire", formats:["HTML"], local:"webradio/index.html", prive:"radiolocal"},
@@ -367,6 +423,12 @@ var PROJETS = [
   statut:"proto", statutTxt:"Phase 1 · hébergement à décider", formats:["PHP","SQL"], local:"webradio-service/", prive:"radioservice"},
 
  /* ---------- PERDIR et veille ---------- */
+ {theme:"perdir", v:"affectation", titre:"Simulateur d’affectation PERDIR 2025", 
+  desc:"Estimer les possibilités d’affectation en fonction du rang au concours et des tensions observées en 2024.", 
+  statut:"ok", statutTxt:"Simulation 2025", formats:["Web"], online:"https://github.com/julientexier86/perdir25"},
+ {theme:"perdir", v:"carteacad", titre:"Carteacad", 
+  desc:"Visualiser les académies sur une carte et explorer différents scénarios d’affectation.", 
+  statut:"ok", statutTxt:"Projet public", formats:["Web"], online:"https://github.com/julientexier86/carteacad"},
  {theme:"perdir", v:"simulateur", titre:"Simulateur PERDIR : salaire et reclassement",
   desc:"Outil web d'estimation de rémunération et de reclassement pour se projeter dans la fonction.",
   statut:"todo", statutTxt:"Lien à renseigner", formats:["Web"]},
@@ -437,6 +499,27 @@ function star(cx,cy,R,r){var p=[];for(var i=0;i<10;i++){var a=-Math.PI/2+i*Math.
 function pent(cx,cy,rs){var p=[];for(var i=0;i<5;i++){var a=-Math.PI/2+i*2*Math.PI/5,r=Array.isArray(rs)?rs[i]:rs;p.push((cx+r*Math.cos(a)).toFixed(1)+','+(cy+r*Math.sin(a)).toFixed(1))}return p.join(' ')}
 
 var VIGN = {
+ masque: V('<rect class="w" x="49" y="20" width="122" height="70" rx="5"/><rect class="s" x="49" y="20" width="122" height="70" rx="5"/><circle class="f" cx="75" cy="44" r="7"/><rect class="f" x="63" y="54" width="24" height="12" rx="6"/><path class="s" d="M98 41h54M98 55h32M98 69h46"/><g class="accent-motion" '+A('k-blink',3,0)+'><rect class="f" x="93" y="34" width="65" height="14" rx="5"/><rect class="f" x="93" y="62" width="54" height="14" rx="5"/></g>'),
+ vigie: V('<circle class="t" cx="110" cy="55" r="47"/><circle class="s" cx="110" cy="55" r="33"/><circle class="s" cx="110" cy="55" r="16"/><path class="s" d="M110 55l27-27"/><g class="accent-motion" '+A('k-pulse',2,0)+'><circle class="f" cx="136" cy="29" r="6"/><circle class="f" cx="90" cy="64" r="5"/></g>'),
+ aedgrist: V('<rect class="w" x="48" y="21" width="124" height="68" rx="5"/><rect class="s" x="48" y="21" width="124" height="68" rx="5"/><rect class="f" x="48" y="21" width="124" height="15" rx="5"/><path class="s" d="M80 37v51M111 37v51M142 37v51M49 61h122"/><g class="accent-motion" '+A('k-blink',3,0)+'><rect class="f" x="53" y="42" width="22" height="13" rx="5"/><rect class="f" x="85" y="67" width="22" height="13" rx="5"/><rect class="f" x="116" y="42" width="22" height="13" rx="5"/></g>'),
+ aedt: V('<rect class="t" x="47" y="20" width="86" height="70" rx="5"/><circle class="f" cx="76" cy="43" r="7"/><rect class="f" x="64" y="53" width="24" height="12" rx="6"/><circle class="w" cx="135" cy="56" r="35"/><circle class="s" cx="135" cy="56" r="35"/><g class="accent-motion" '+A('k-sway',2,0)+'><path class="s" d="M135 32v24l17 9"/></g>'),
+ servaed: V('<circle class="f" cx="46" cy="45" r="7"/><rect class="f" x="34" y="55" width="24" height="12" rx="6"/><circle class="f" cx="174" cy="45" r="7"/><rect class="f" x="162" y="55" width="24" height="12" rx="6"/><path class="s" d="M63 55h94"/><rect class="f" x="77" y="20" width="66" height="21" rx="5"/><g class="accent-motion" '+A('k-blink',2,0.0)+'><circle class="w" cx="89" cy="30" r="4"/></g><rect class="f" x="77" y="45" width="66" height="21" rx="5"/><g class="accent-motion" '+A('k-blink',2,0.4)+'><circle class="w" cx="89" cy="55" r="4"/></g><rect class="f" x="77" y="70" width="66" height="21" rx="5"/><g class="accent-motion" '+A('k-blink',2,0.8)+'><circle class="w" cx="89" cy="80" r="4"/></g>'),
+ trm: V('<rect class="t" x="45" y="18" width="130" height="74" rx="5"/><path class="s" d="M60 34h100"/><g class="accent-motion" '+A('k-pulse',2,0.0)+'><circle class="f" cx="81" cy="34" r="8"/></g><path class="s" d="M60 55h100"/><g class="accent-motion" '+A('k-pulse',2,0.4)+'><circle class="f" cx="135" cy="55" r="8"/></g><path class="s" d="M60 76h100"/><g class="accent-motion" '+A('k-pulse',2,0.8)+'><circle class="f" cx="105" cy="76" r="8"/></g>'),
+ classes: V('<rect class="t" x="46" y="25" width="38" height="63" rx="5"/><g class="accent-motion" '+A('k-lift',2.8,0.0)+'><circle class="f" cx="65" cy="46" r="7"/><rect class="f" x="53" y="56" width="24" height="12" rx="6"/></g><rect class="t" x="91" y="25" width="38" height="63" rx="5"/><g class="accent-motion" '+A('k-lift',2.8,0.45)+'><circle class="f" cx="110" cy="46" r="7"/><rect class="f" x="98" y="56" width="24" height="12" rx="6"/></g><rect class="t" x="136" y="25" width="38" height="63" rx="5"/><g class="accent-motion" '+A('k-lift',2.8,0.9)+'><circle class="f" cx="155" cy="46" r="7"/><rect class="f" x="143" y="56" width="24" height="12" rx="6"/></g>'),
+ portail: V('<path class="f" d="M32 43l28-19 28 19z"/><rect class="t" x="38" y="46" width="44" height="31" rx="0"/><path class="s" d="M45 50v20m15-20v20m15-20v20M35 77h50"/><path class="f" d="M132 43l28-19 28 19z"/><rect class="t" x="138" y="46" width="44" height="31" rx="0"/><path class="s" d="M145 50v20m15-20v20m15-20v20M135 77h50"/><g class="accent-motion" '+A('k-pulse',3,0)+'><path class="s" d="M90 55h40m-7-7 7 7-7 7m-26-14-7 7 7 7"/></g>'),
+ dnb: V('<rect class="f" x="51" y="28" width="33" height="17" rx="5"/><rect class="t" x="58" y="48" width="19" height="7" rx="5"/><rect class="f" x="51" y="65" width="33" height="17" rx="5"/><rect class="t" x="58" y="85" width="19" height="7" rx="5"/><rect class="f" x="94" y="28" width="33" height="17" rx="5"/><rect class="t" x="101" y="48" width="19" height="7" rx="5"/><rect class="f" x="94" y="65" width="33" height="17" rx="5"/><rect class="t" x="101" y="85" width="19" height="7" rx="5"/><rect class="f" x="137" y="28" width="33" height="17" rx="5"/><rect class="t" x="144" y="48" width="19" height="7" rx="5"/><rect class="f" x="137" y="65" width="33" height="17" rx="5"/><rect class="t" x="144" y="85" width="19" height="7" rx="5"/><g class="accent-motion" '+A('k-blink',3,0)+'><rect class="f" x="80" y="10" width="60" height="8" rx="5"/></g>'),
+ forum: V('<path class="s" d="M110 15v81M88 96h44"/><g class="accent-motion" '+A('k-float',3,0)+'><path class="f" d="M66 23h86l16 12-16 12H66z"/></g><path class="f" d="M154 55H68L52 67l16 12h86z"/>'),
+ cohorte: V('<path class="s" d="M48 35C85 35 85 72 110 72S140 40 170 40M48 78C80 78 82 24 110 24S135 82 170 82"/><g class="accent-motion" '+A('k-pulse',2,0.48)+'><rect class="f" x="42" y="24" width="12" height="22" rx="5"/></g><g class="accent-motion" '+A('k-pulse',2,0.48)+'><rect class="f" x="42" y="67" width="12" height="22" rx="5"/></g><g class="accent-motion" '+A('k-pulse',2,1.1)+'><rect class="f" x="104" y="61" width="12" height="22" rx="5"/></g><g class="accent-motion" '+A('k-pulse',2,1.1)+'><rect class="f" x="104" y="13" width="12" height="22" rx="5"/></g><g class="accent-motion" '+A('k-pulse',2,1.7)+'><rect class="f" x="164" y="29" width="12" height="22" rx="5"/></g><g class="accent-motion" '+A('k-pulse',2,1.7)+'><rect class="f" x="164" y="71" width="12" height="22" rx="5"/></g>'),
+ pubnat: V('<rect class="w" x="54" y="16" width="63" height="78" rx="5"/><rect class="s" x="54" y="16" width="63" height="78" rx="5"/><path class="s" d="M67 31h37M67 42h28M67 53h38"/><g class="accent-motion" '+A('k-float',3,0)+'><rect class="w" x="104" y="52" width="62" height="40" rx="5"/><rect class="s" x="104" y="52" width="62" height="40" rx="5"/><path class="s" d="M107 56l28 20 28-20"/></g>'),
+ pubweb: V('<rect class="w" x="48" y="17" width="124" height="77" rx="5"/><rect class="s" x="48" y="17" width="124" height="77" rx="5"/><rect class="f" x="48" y="17" width="124" height="14" rx="5"/><circle class="w" cx="57" cy="24" r="3"/><g class="accent-motion" '+A('k-pulse',3,0)+'><rect class="w" x="79" y="45" width="62" height="40" rx="5"/><rect class="s" x="79" y="45" width="62" height="40" rx="5"/><path class="s" d="M82 49l28 20 28-20"/></g>'),
+ eps: V('<rect class="s" x="46" y="27" width="128" height="64" rx="5"/><path class="s" d="M110 27v64M46 42h18v34H46M174 42h-18v34h18"/><circle class="s" cx="110" cy="59" r="17"/><g class="accent-motion" '+A('k-float',2,0)+'><circle class="f" cx="84" cy="46" r="7"/><circle class="f" cx="139" cy="68" r="7"/></g><circle class="g" cx="84" cy="72" r="7"/><circle class="g" cx="139" cy="44" r="7"/>'),
+ sine: V('<path class="s" d="M36 55h148M110 14v82"/><g class="accent-motion" '+A('k-sway',4,0)+'><path class="s" d="M39 55Q75 -15 110 55T181 55"/></g>'),
+ fonds: V('<rect class="f" x="44" y="17" width="113" height="66" rx="5"/><path class="s" d="M100 83v10M77 93h46"/><path class="t" d="M50 76l33-35 21 24 14-14 30 25z"/><g class="accent-motion" '+A('k-float',3,0)+'><circle class="w" cx="120" cy="36" r="9"/></g><rect class="w" x="144" y="37" width="32" height="60" rx="5"/><rect class="s" x="144" y="37" width="32" height="60" rx="5"/><circle class="f" cx="160" cy="89" r="3"/>'),
+ charte: V('<rect class="w" x="77" y="12" width="66" height="86" rx="5"/><rect class="s" x="77" y="12" width="66" height="86" rx="5"/><rect class="f" x="85" y="21" width="19" height="11" rx="0"/><path class="s" d="M86 56h47M86 66h47M86 76h31"/><g class="accent-motion" '+A('k-blink',3,0)+'><rect class="f" x="85" y="39" width="49" height="8" rx="1"/></g>'),
+ fedora: V('<rect class="f" x="44" y="22" width="132" height="66" rx="5"/><g class="accent-motion" '+A('k-lift',1.5,0.0)+'><rect class="w" x="55" y="54.0" width="7" height="8" rx="5"/></g><g class="accent-motion" '+A('k-lift',1.5,0.15)+'><rect class="w" x="69" y="47.0" width="7" height="22" rx="5"/></g><g class="accent-motion" '+A('k-lift',1.5,0.3)+'><rect class="w" x="83" y="38.0" width="7" height="40" rx="5"/></g><g class="accent-motion" '+A('k-lift',1.5,0.44999999999999996)+'><rect class="w" x="97" y="45.0" width="7" height="26" rx="5"/></g><g class="accent-motion" '+A('k-lift',1.5,0.6)+'><rect class="w" x="111" y="52.0" width="7" height="12" rx="5"/></g><g class="accent-motion" '+A('k-lift',1.5,0.75)+'><rect class="w" x="125" y="43.0" width="7" height="30" rx="5"/></g><g class="accent-motion" '+A('k-lift',1.5,0.8999999999999999)+'><rect class="w" x="139" y="36.0" width="7" height="44" rx="5"/></g><g class="accent-motion" '+A('k-lift',1.5,1.05)+'><rect class="w" x="153" y="49.0" width="7" height="18" rx="5"/></g><g class="accent-motion" '+A('k-lift',1.5,1.2)+'><rect class="w" x="167" y="54.0" width="7" height="8" rx="5"/></g>'),
+ affectation: V('<path class="s" d="M46 88h42V67h43V46h43"/><g class="accent-motion" '+A('k-float',2,0)+'><circle class="f" cx="152" cy="29" r="10"/></g><circle class="g" cx="108" cy="53" r="8"/><circle class="g" cx="66" cy="75" r="8"/>'),
+ carteacad: V('<path class="t" d="M48 28l41-12 42 13 41-12v65l-41 12-42-13-41 12z"/><path class="s" d="M89 16v65M131 29v65"/><g class="accent-motion" '+A('k-float',3,0)+'><path class="f" d="M111 73Q76 30 111 27Q146 30 111 73Z"/><circle class="w" cx="111" cy="42" r="7"/></g>'),
+
  /* ---- Sécurité ---- */
  tchap: V('<rect class="t" x="40" y="10" width="140" height="68" rx="20"/><path class="t" d="M66 78 L56 98 L92 78Z"/>'+
    '<g class="bell" '+A('k-swing',1.5,0,'transform-origin:50% 0%')+'><path class="f" d="M110 24 c-13 0-19 9-19 20 v8 l-6 8 h50 l-6-8 v-8 c0-11-6-20-19-20z"/><circle class="f" cx="110" cy="68" r="5"/></g>'+
@@ -667,7 +750,11 @@ function dessineOnglets(){
 function carte(p,i,montreTheme){
   var t=T(p.theme), liens='';
   var statut='<span class="chip '+esc(p.statut)+'">'+esc(p.statutTxt)+'</span>';
-  if(p.online) liens+='<a class="btn primary" href="'+esc(p.online)+'" target="_blank" rel="noopener">Ouvrir en ligne ↗</a>';
+  if(p.online){
+    var url=(!EN_LIGNE && !COPIE_WEB && p.online.startsWith("projets/")?"github_pages/":"")+p.online;
+    var action=url.startsWith("https://github.com/")?"Voir le projet sur GitHub ↗":"Ouvrir en ligne ↗";
+    liens+='<a class="btn primary" href="'+esc(url)+'" target="_blank" rel="noopener">'+action+'</a>';
+  }
   if(p.local && !EN_LIGNE){
     var href=esc(BASE_LOCAL+p.local), dossier=/\/$/.test(p.local);
     liens+='<a class="btn'+(p.online?'':' primary')+'" href="'+href+'">'+(dossier?'Ouvrir le dossier':(p.online?'Version locale':'Ouvrir'))+'</a>';
